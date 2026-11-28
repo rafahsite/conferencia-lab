@@ -7134,13 +7134,13 @@ function limparBancoDadosCadastro() {
         }
     }
 
-	    // ========================================================
+	// ========================================================
     // LISTAGEM E AÇÕES DE TALÕES RECEBIDOS (PARTE 2/2)
     // ========================================================
     async function carregarTaloesRecebidos() {
         if (!dbSupabase) return;
         const tbody = document.getElementById("tabelaTaloesRecebidosBody");
-        if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
 
         const { data, error } = await dbSupabase
             .from("taloes_enviados")
@@ -7149,7 +7149,7 @@ function limparBancoDadosCadastro() {
             .limit(200);
 
         if (error) {
-            if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
             return;
         }
 
