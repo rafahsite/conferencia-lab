@@ -665,6 +665,46 @@
         .oculos-upload-wrapper.com-desenho-vca .img-oculos-generica {
             display: none !important;
         }
+		
+        .btn-olho-tamanho-real {
+            display: none;
+            position: absolute;
+            top: -2px;
+            left: -6px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #ced4da;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 9px;
+            line-height: 1;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            padding: 0;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        #areaDesenhoTamanhoReal svg path {
+            stroke-width: 0.65 !important;
+        }
+        #areaDesenhoTamanhoReal svg line {
+            stroke-width: 0.9 !important;
+        }
+
+        .btn-olho-tamanho-real:hover {
+            transform: scale(1.15);
+            background: #e9ecef;
+        }
+        .oculos-upload-wrapper.com-desenho-vca .btn-olho-tamanho-real {
+            display: flex;
+        }
+        @media print {
+            .btn-olho-tamanho-real {
+                display: none !important;
+            }
+        }
 
     </style>
 </head>
@@ -1382,29 +1422,33 @@
 
         <!-- MENU LATERAL FLUTUANTE DO TALÃO -->
         <div id="menuLateralTalao" class="talao-sidebar-dock">
-            <div class="talao-sidebar-icons">
-                <button type="button" class="talao-dock-icon-btn" title="Upload Arquivo .VCA / .OMA" onclick="document.getElementById('inputArquivoVCATalao').click()">📂</button>
+            <div class="talao-sidebar-icons">                
                 <button type="button" class="talao-dock-icon-btn" title="Enviar Talão para o Laboratório" onclick="document.querySelector('#talao .btn-print-top[style*=&quot;#28a745&quot;]')?.click()">📤</button>
-                <button type="button" class="talao-dock-icon-btn item-braslab-dock" title="Copiar para Braslab" onclick="copiarTalaoParaBraslab()">📋</button>
                 <button type="button" class="talao-dock-icon-btn" title="Imprimir Talão" onclick="imprimirTalaoComNome()">🖨️</button>
+			    <button type="button" class="talao-dock-icon-btn item-braslab-dock" title="Copiar para Braslab" onclick="copiarTalaoParaBraslab()">📋</button>                
+				<button type="button" class="talao-dock-icon-btn" title="Upload Arquivo .VCA / .OMA" onclick="document.getElementById('inputArquivoVCATalao').click()">📂</button>
                 <button type="button" class="talao-dock-icon-btn" title="Limpar Arquivo .VCA" onclick="limparArquivoVCATalao()">🗑️</button>
+				<button type="button" class="talao-dock-icon-btn" title="Visualizar Modelo em Tamanho real" onclick="abrirModalModeloTamanhoReal()">👁️</button>
                 <button type="button" class="talao-dock-icon-btn" title="Fixar / Recolher Menu" onclick="document.getElementById('menuLateralTalao').classList.toggle('aberto')">📌</button>
             </div>
             <div class="talao-sidebar-panel">
-                <button type="button" class="talao-sidebar-link" onclick="document.getElementById('inputArquivoVCATalao').click()">
-                    <span class="seta">&gt;</span> Upload (.vca / .oma)
                 </button>
                 <button type="button" class="talao-sidebar-link" onclick="document.querySelector('#talao .btn-print-top[style*=&quot;#28a745&quot;]')?.click()">
                     <span class="seta">&gt;</span> Enviar Talão
                 </button>
-                <button type="button" class="talao-sidebar-link item-braslab-dock" onclick="copiarTalaoParaBraslab()">
-                    <span class="seta">&gt;</span> Copiar Braslab
-                </button>
                 <button type="button" class="talao-sidebar-link" onclick="imprimirTalaoComNome()">
                     <span class="seta">&gt;</span> Imprimir Talão
                 </button>
+				<button type="button" class="talao-sidebar-link item-braslab-dock" onclick="copiarTalaoParaBraslab()">
+                    <span class="seta">&gt;</span> Copiar Braslab
+                </button>
+				<button type="button" class="talao-sidebar-link" onclick="document.getElementById('inputArquivoVCATalao').click()">
+                    <span class="seta">&gt;</span> Upload (.vca / .oma)
                 <button type="button" class="talao-sidebar-link" onclick="limparArquivoVCATalao()">
                     <span class="seta">&gt;</span> Limpar Arquivo
+                </button>
+				<button type="button" class="talao-sidebar-link item-braslab-dock" onclick="abrirModalModeloTamanhoReal()">
+                    <span class="seta">&gt;</span> Visualizar Modelo
                 </button>
                 <div id="statusArquivoVCATalao" style="font-size: 15px; color: #28a745; font-weight: bold; margin-top: 2px; padding-left: 8px; display: none;"></div>
             </div>
@@ -1533,6 +1577,8 @@
                             <img src="formas/diagrama_oculos.png" class="img-oculos-generica" style="max-width: 100%; max-height: 100%; object-fit: contain;" alt="Diagrama Óculos">
                             <div id="vcaContornoContainer" style="display:none; width:100%; height:100%;"></div>
                             <div id="tarjaVcaOculos" class="tarja-vca-oculos"></div>
+							<button type="button" id="btnOlhoTamanhoReal" tabindex="-1" class="btn-olho-tamanho-real" onclick="event.stopPropagation(); abrirModalModeloTamanhoReal();" title="Visualizar modelo em tamanho real">👁️</button>
+
                         </div>
 
 
@@ -1612,10 +1658,13 @@
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccc; padding-bottom: 8px; margin-bottom: 15px;">
                 <h2 style="margin: 0; color: #333; font-size: 20px;">📥 Talões Recebidos das Lojas</h2>
                 <div style="display: flex; align-items: center; gap: 8px;">
+                    <button type="button" id="btnExcluirSelecionadosTalao" style="background-color: #cc0000; font-size: 11px; font-weight: bold; padding: 5px 12px; border-radius: 6px; display: none;">🗑️ Excluir Selecionados (0)</button>
                     <span id="contadorTaloesRecebidos" style="font-size: 12px; font-weight: bold; color: #0056b3;">0 talões</span>
                     <span id="statusTaloesRecebidos" style="font-size: 12px; font-weight: bold; color: #155724;">☁️ Sincronizado</span>
                 </div>
             </div>
+
+
 
 
             <!-- Painel de Filtros (Mesmo padrão visual de Malotes Recebidos) -->
@@ -1656,6 +1705,9 @@
                 <table id="tabelaTaloesRecebidos">
                     <thead>
                         <tr>
+                            <th style="width: 24px; text-align: center;">
+                                <input type="checkbox" id="tr_check_todos" title="Selecionar todos visíveis" style="width: 16px; height: 16px; cursor: pointer; accent-color: #0056b3;">
+                            </th>
                             <th>DATA / HORA</th>
                             <th>LOJA</th>
                             <th>Nº OS</th>
@@ -1667,13 +1719,14 @@
                     </thead>
                     <tbody id="tabelaTaloesRecebidosBody">
                         <tr>
-                            <td colspan="7" style="text-align: center; color: #666; font-style: italic; padding: 20px;">
+                            <td colspan="8" style="text-align: center; color: #666; font-style: italic; padding: 20px;">
                                 Nenhum talão recebido ainda. Quando as lojas enviarem pelo botão verde <b>"Enviar Talão"</b>, os pedidos aparecerão aqui.
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
+
 
         </div>
     </div>
@@ -1711,6 +1764,28 @@
             </div>
         </div>
     </div>
+	
+	    <!-- MODAL DE VISUALIZAÇÃO DO MODELO EM TAMANHO REAL (1:1) -->
+    <div id="modalModeloTamanhoReal" class="modal-overlay" onclick="fecharModalAoClicarFora(event, 'modalModeloTamanhoReal')" style="z-index: 100000;">
+        <div class="modal-box" style="max-width: 720px; text-align: center; border-top: 4px solid #008fb3;">
+            <div class="modal-header">
+                <h3 id="tituloModalTamanhoReal" style="font-size: 15px; color: #1a4a75;">👁️ Leitura da Armação</h3>
+                <button type="button" class="modal-close" onclick="document.getElementById('modalModeloTamanhoReal').style.display='none'">&times;</button>
+            </div>
+            <div id="infoMedidasTamanhoReal" style="font-size: 12px; font-weight: bold; color: #495057; margin-bottom: 12px; background: #f8f9fa; padding: 6px; border-radius: 4px; border: 1px solid #dee2e6;"></div>
+            <div id="areaDesenhoTamanhoReal" style="display: flex; align-items: center; justify-content: center; min-height: 220px; padding: 15px; background: #ffffff; border: 1px dashed #ced4da; border-radius: 6px; overflow: auto;"></div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 11px; color: #555;">
+                <span>Ajuste fino de tela (opcional):</span>
+                <input type="range" id="rangeCalibracaoTela" min="70" max="130" value="100" oninput="ajustarEscalaTamanhoReal(this.value)" style="width: 140px; cursor: pointer;">
+                <strong id="labelEscalaTamanhoReal">100%</strong>
+                <button type="button" onclick="document.getElementById('rangeCalibracaoTela').value=100; ajustarEscalaTamanhoReal(100);" style="background: #6c757d; color: #fff; padding: 2px 8px; font-size: 10px; border-radius: 4px;">Resetar</button>
+				<button type="button" onclick="document.getElementById('inputArquivoVCATalao').click();" style="background: #6c757d; color: #fff; padding: 2px 8px; font-size: 10px; border-radius: 4px; cursor: pointer;">📂 Upload</button>
+				<button type="button" onclick="limparArquivoVCATalao();" style="background: #6c757d; color: #fff; padding: 2px 8px; font-size: 10px; border-radius: 4px; cursor: pointer;">Limpar</button>
+
+			</div>
+        </div>
+    </div>
+
 	
 	
     <!-- ======================================================== -->
@@ -6959,7 +7034,7 @@ function limparBancoDadosCadastro() {
 
         linhas.forEach(tr => {
             const os = norm(tr.getAttribute("data-os"));
-            const cliente = norm(tr.cells?.[3]?.innerText);
+            const cliente = norm(tr.cells?.[4]?.innerText);
             const loja = norm(tr.getAttribute("data-loja"));
             let dataReg = (tr.getAttribute("data-data") || "").trim();
 
@@ -6980,12 +7055,19 @@ function limparBancoDadosCadastro() {
                 visiveis++;
             } else {
                 tr.style.display = "none";
+                const chkLinha = tr.querySelector(".tr-check-item");
+                if (chkLinha) chkLinha.checked = false;
             }
         });
+
+        const checkMestre = document.getElementById("tr_check_todos");
+        if (checkMestre) checkMestre.checked = false;
+        atualizarBotaoExcluirSelecionadosTalao();
 
         const contador = document.getElementById("contadorTaloesRecebidos");
         if (contador) contador.innerText = formatarTextoContadorTaloes(visiveis);
     }
+
 
 	    // ========================================================
     // ENVIO, RECEBIMENTO E CÓPIA BRASLAB DOS TALÕES (PARTE 1/2)
@@ -7002,10 +7084,14 @@ function limparBancoDadosCadastro() {
             if (chk.id) checkboxes[chk.id] = chk.checked;
         });
 
+        const pacote = montarObjetoBraslabDoTalao();
+        pacote.arquivoVCA = window.arquivoVCATalaoAtual || null;
+
         return {
             camposTexto,
             checkboxes,
-            pacoteBraslab: montarObjetoBraslabDoTalao()
+            arquivoVCA: window.arquivoVCATalaoAtual || null,
+            pacoteBraslab: pacote
         };
     }
 
@@ -7077,16 +7163,75 @@ function limparBancoDadosCadastro() {
 		filtrarTaloesRecebidos();
     }
 
+    function atualizarBotaoExcluirSelecionadosTalao() {
+        const marcados = document.querySelectorAll(".tr-check-item:checked");
+        const btnLote = document.getElementById("btnExcluirSelecionadosTalao");
+        if (!btnLote) return;
+
+        if (marcados.length > 0) {
+            btnLote.style.display = "inline-block";
+            btnLote.innerText = `🗑️ Excluir Selecionados (${marcados.length})`;
+        } else {
+            btnLote.style.display = "none";
+        }
+    }
+
+    const checkMestreTR = document.getElementById("tr_check_todos");
+    if (checkMestreTR) {
+        checkMestreTR.addEventListener("change", function() {
+            const estado = this.checked;
+            document.querySelectorAll("#tabelaTaloesRecebidosBody tr[data-os]").forEach(tr => {
+                if (tr.style.display !== "none") {
+                    const chk = tr.querySelector(".tr-check-item");
+                    if (chk) chk.checked = estado;
+                }
+            });
+            atualizarBotaoExcluirSelecionadosTalao();
+        });
+    }
+
+    const btnExcluirLoteTR = document.getElementById("btnExcluirSelecionadosTalao");
+    if (btnExcluirLoteTR) {
+        btnExcluirLoteTR.onclick = function() {
+            const marcados = Array.from(document.querySelectorAll(".tr-check-item:checked"));
+            if (marcados.length === 0) return;
+
+            abrirModalConfirmacaoMalote(
+                `Deseja excluir permanentemente os ${marcados.length} talões selecionados?`,
+                async function() {
+                    const idsParaApagar = marcados.map(chk => parseInt(chk.value, 10));
+                    const { error } = await dbSupabase.from("taloes_enviados").delete().in("id", idsParaApagar);
+
+                    if (error) {
+                        abrirModalAvisoSistema("Erro ao Excluir", "Não foi possível excluir os talões: " + error.message, "erro");
+                        return;
+                    }
+
+                    listaTaloesRecebidosCache = listaTaloesRecebidosCache.filter(item => !idsParaApagar.includes(item.id));
+                    renderizarTabelaTaloesRecebidos(listaTaloesRecebidosCache);
+                    filtrarTaloesRecebidos();
+                    abrirModalAvisoSistema("Excluído", "Talões selecionados removidos com sucesso!", "sucesso");
+                },
+                "Excluir Selecionados",
+                "🗑️"
+            );
+        };
+    }
+
     function renderizarTabelaTaloesRecebidos(lista) {
         const tbody = document.getElementById("tabelaTaloesRecebidosBody");
         const contador = document.getElementById("contadorTaloesRecebidos");
         if (!tbody) return;
 
+        const checkTodos = document.getElementById("tr_check_todos");
+        if (checkTodos) checkTodos.checked = false;
+        atualizarBotaoExcluirSelecionadosTalao();
+
         if (contador) contador.innerText = formatarTextoContadorTaloes(lista.length);
         tbody.innerHTML = "";
 
         if (lista.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #666; font-style: italic; padding: 20px;">Nenhum talão recebido encontrado.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #666; font-style: italic; padding: 20px;">Nenhum talão recebido encontrado.</td></tr>';
             return;
         }
 
@@ -7096,17 +7241,27 @@ function limparBancoDadosCadastro() {
             tr.setAttribute("data-loja", item.loja || "");
             tr.setAttribute("data-data", item.data || "");
 
-            tr.insertCell(0).innerText = item.criado_em || item.data || "-";
-            tr.insertCell(1).innerText = item.loja || "-";
-            tr.insertCell(2).innerHTML = `<b>${item.os || "-"}</b>`;
-            tr.insertCell(3).innerText = item.cliente || "-";
-            tr.insertCell(4).innerText = item.cod_web ? `[${item.cod_web}] ${item.produto || ""}` : (item.produto || "-");
+            const tdCheck = tr.insertCell(0);
+            tdCheck.style.textAlign = "center";
+            const chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.className = "tr-check-item";
+            chk.value = item.id;
+            chk.style.cssText = "width: 16px; height: 16px; cursor: pointer; accent-color: #0056b3;";
+            chk.onchange = atualizarBotaoExcluirSelecionadosTalao;
+            tdCheck.appendChild(chk);
 
-            const tdStatus = tr.insertCell(5);
+            tr.insertCell(1).innerText = item.criado_em || item.data || "-";
+            tr.insertCell(2).innerText = item.loja || "-";
+            tr.insertCell(3).innerHTML = `<b>${item.os || "-"}</b>`;
+            tr.insertCell(4).innerText = item.cliente || "-";
+            tr.insertCell(5).innerText = item.cod_web ? `[${item.cod_web}] ${item.produto || ""}` : (item.produto || "-");
+
+            const tdStatus = tr.insertCell(6);
             const ehVerde = item.status === "Copiado" || item.status === "Aberto";
             tdStatus.innerHTML = `<span style="background:${ehVerde ? '#d4edda' : '#fff3cd'}; color:${ehVerde ? '#155724' : '#856404'}; padding:3px 8px; border-radius:10px; font-weight:bold; font-size:11px;">${item.status || 'Pendente'}</span>`;
 
-            const tdAcoes = tr.insertCell(6);
+            const tdAcoes = tr.insertCell(7);
             tdAcoes.style.whiteSpace = "nowrap";
             tdAcoes.innerHTML = `
                 <button type="button" onclick="copiarRecebidoParaBraslab(${item.id})" style="background:#0056b3; color:#fff; padding:4px 8px; font-size:11px; border-radius:4px; margin-right:3px;" title="Copiar direto para colar no site da Braslab">📋 Braslab</button>
@@ -7115,6 +7270,7 @@ function limparBancoDadosCadastro() {
             `;
         });
     }
+
 
     async function copiarRecebidoParaBraslab(idRegistro) {
         const item = listaTaloesRecebidosCache.find(x => x.id === idRegistro);
@@ -7176,6 +7332,27 @@ function limparBancoDadosCadastro() {
             elOutros.dataset.codigosServicos = pacoteBraslab.codigosServicosMontagem.join(",");
             elOutros.dataset.codigoServico = pacoteBraslab.codigosServicosMontagem[0];
         }
+		
+		const vcaSalvo = item.dados_json.arquivoVCA || pacoteBraslab.arquivoVCA || null;
+        if (typeof limparArquivoVCATalao === "function") limparArquivoVCATalao();
+
+        if (vcaSalvo && vcaSalvo.conteudo) {
+            window.arquivoVCATalaoAtual = vcaSalvo;
+            const medPonte = document.getElementById("med_p")?.value || "";
+            if (typeof desenharContornoVCATalao === "function") desenharContornoVCATalao(vcaSalvo.conteudo, medPonte);
+
+            const statusEl = document.getElementById("statusArquivoVCATalao");
+            if (statusEl) {
+                statusEl.innerText = "📎 " + (vcaSalvo.nome || "arquivo.vca");
+                statusEl.style.display = "block";
+            }
+            const tarjaOculos = document.getElementById("tarjaVcaOculos");
+            if (tarjaOculos) {
+                tarjaOculos.innerText = "✅Arquivo: " + (vcaSalvo.nome || "arquivo.vca");
+                tarjaOculos.style.display = "block";
+            }
+        }
+
 
         if (dbSupabase && item.status !== "Aberto") {
             await dbSupabase.from("taloes_enviados").update({ status: "Aberto" }).eq("id", idRegistro);
@@ -7545,14 +7722,27 @@ function limparBancoDadosCadastro() {
 
         const larguraTotal = aroD.w + aroE.w + ponte + 10;
         const alturaTotal = Math.max(aroD.h, aroE.h) + 10;
+        const yPonte = -alturaTotal * 0.22;
+
+        // Encontra o X exato da borda interna de cada aro na altura yPonte
+        const acharBordaNasal = (pts, offsetX, lado) => {
+            const proximos = pts.filter(p => Math.abs(p.y - yPonte) <= 2.5);
+            const base = proximos.length > 0 ? proximos : pts;
+            const xs = base.map(p => p.x + offsetX);
+            return lado === "dir" ? Math.max(...xs) : Math.min(...xs);
+        };
+
+        const x1Ponte = acharBordaNasal(aroD.pts, -deslocamento, "dir");
+        const x2Ponte = acharBordaNasal(aroE.pts, deslocamento, "esq");
 
         container.innerHTML = `
             <svg class="vca-svg-contorno" viewBox="${(-larguraTotal / 2).toFixed(1)} ${(-alturaTotal / 2).toFixed(1)} ${larguraTotal.toFixed(1)} ${alturaTotal.toFixed(1)}">
                 <path d="${pathD}" fill="#00a8cc" fill-opacity="0.22" stroke="#008fb3" stroke-width="1.6"/>
                 <path d="${pathE}" fill="#00a8cc" fill-opacity="0.22" stroke="#008fb3" stroke-width="1.6"/>
-                <line x1="${(-ponte / 2 - 1).toFixed(1)}" y1="${(-alturaTotal * 0.22).toFixed(1)}" x2="${(ponte / 2 + 1).toFixed(1)}" y2="${(-alturaTotal * 0.22).toFixed(1)}" stroke="#008fb3" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="${x1Ponte.toFixed(2)}" y1="${yPonte.toFixed(2)}" x2="${x2Ponte.toFixed(2)}" y2="${yPonte.toFixed(2)}" stroke="#008fb3" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
         `;
+
 
         container.style.display = "block";
         box.classList.add("com-desenho-vca");
@@ -7578,6 +7768,10 @@ function limparBancoDadosCadastro() {
                 return match ? match[1].trim() : "";
             };
 
+            const arredondarBraslab = (num) => {
+                return (Math.round((num + 1e-9) * 10) / 10).toFixed(1).replace(".", ",");
+            };
+
             const extrairMaiorValorVCA = (chaves) => {
                 for (const chave of chaves) {
                     const regex = new RegExp("^" + chave + "\\s*=\\s*([^\\r\\n]+)", "im");
@@ -7588,7 +7782,7 @@ function limparBancoDadosCadastro() {
                             .map(v => parseFloat(v.trim().replace(",", ".")))
                             .filter(n => !isNaN(n) && n > 0);
                         if (valores.length > 0) {
-                            return Math.max(...valores).toFixed(1).replace(".", ",");
+                            return arredondarBraslab(Math.max(...valores));
                         }
                     }
                 }
@@ -7598,10 +7792,11 @@ function limparBancoDadosCadastro() {
             const vbox = extrairMaiorValorVCA(["VBOX", "MVA"]);
             const hbox = extrairMaiorValorVCA(["HBOX", "MHA"]);
 
-            // Calcula a Diagonal Maior (DMA) sempre pelos pontos do contorno R= igual ao site da Braslab
+            // Calcula a Diagonal Maior (DMA) pelo Boxing Center (dobro do maior raio ao centro da caixa)
             let fed = "";
             const blocosOlho = conteudo.split(/TRCFMT\s*=/i);
             const trechoLente = blocosOlho.length > 1 ? blocosOlho[1] : conteudo;
+
 
             const raios = [];
             const angulos = [];
@@ -7643,8 +7838,9 @@ function limparBancoDadosCadastro() {
 
                 const maiorDiag = Math.sqrt(maxDist2);
                 if (maiorDiag > 0 && maiorDiag < 100) {
-                    fed = maiorDiag.toFixed(1).replace(".", ",");
+                    fed = arredondarBraslab(maiorDiag);
                 }
+
             }
 
             const dbl = extrairMaiorValorVCA(["DBL", "PONTE"]);
@@ -7674,6 +7870,11 @@ function limparBancoDadosCadastro() {
                 tarjaOculos.innerText = "✅Arquivo: " + arquivo.name;
                 tarjaOculos.style.display = "block";
             }
+			const modalTamanhoReal = document.getElementById("modalModeloTamanhoReal");
+            if (modalTamanhoReal && modalTamanhoReal.style.display === "flex" && typeof abrirModalModeloTamanhoReal === "function") {
+                abrirModalModeloTamanhoReal();
+            }
+
 
         //    if (typeof abrirModalAvisoSistema === "function") {
         //        abrirModalAvisoSistema(
@@ -7715,6 +7916,12 @@ function limparBancoDadosCadastro() {
         if (boxOculos) {
             boxOculos.classList.remove("com-desenho-vca");
         }
+        const modalTamanhoReal = document.getElementById("modalModeloTamanhoReal");
+        if (modalTamanhoReal && modalTamanhoReal.style.display === "flex") {
+            abrirModalModeloTamanhoReal();
+        }
+
+
 
     }
 
@@ -7779,6 +7986,85 @@ function limparBancoDadosCadastro() {
             if (box) box.style.display = "none";
         }
     }
+	
+    function abrirModalModeloTamanhoReal() {
+        const svgOriginal = document.querySelector("#vcaContornoContainer svg");
+        const areaDestino = document.getElementById("areaDesenhoTamanhoReal");
+        const infoDiv = document.getElementById("infoMedidasTamanhoReal");
+        const tituloEl = document.getElementById("tituloModalTamanhoReal");
+        const modal = document.getElementById("modalModeloTamanhoReal");
+
+        if (!areaDestino || !modal) return;
+
+        const escalaSalva = localStorage.getItem("calibracaoTelaVCA") || "100";
+        const slider = document.getElementById("rangeCalibracaoTela");
+        const label = document.getElementById("labelEscalaTamanhoReal");
+        if (slider) slider.value = escalaSalva;
+        if (label) label.innerText = escalaSalva + "%";
+
+        if (!svgOriginal) {
+            if (tituloEl) tituloEl.innerText = "👁️ Leitura da Armação";
+            if (infoDiv) infoDiv.innerText = "Vertical: -  |  Horizontal: -  |  Diagonal Maior: -  |  Ponte: -";
+            areaDestino.innerHTML = `
+                <div style="color: #6c757d; font-size: 13px; padding: 30px 10px;">
+                    Nenhum arquivo <b>.VCA / .OMA</b> carregado.<br><br>
+                    Clique no botão <b>📂 Upload</b> abaixo para selecionar um modelo.
+                </div>
+            `;
+            modal.style.display = "flex";
+            return;
+        }
+
+        const viewBox = svgOriginal.getAttribute("viewBox").split(" ").map(Number);
+        const larguraMm = viewBox[2];
+        const alturaMm = viewBox[3];
+
+        const nomeArq = window.arquivoVCATalaoAtual?.nome || "Modelo VCA";
+        const medV = document.getElementById("med_v")?.value || "-";
+        const medH = document.getElementById("med_h")?.value || "-";
+        const medM = document.getElementById("med_m")?.value || "-";
+        const medP = document.getElementById("med_p")?.value || "-";
+
+        if (tituloEl) tituloEl.innerText = `👁️ Leitura da Armação — ${nomeArq}`;
+        if (infoDiv) infoDiv.innerText = `Vertical: ${medV}  |  Horizontal: ${medH}  |  Diagonal Maior: ${medM}  |  Ponte: ${medP}`;
+
+        const svgClone = svgOriginal.cloneNode(true);
+        svgClone.removeAttribute("class");
+        svgClone.dataset.larguraMm = larguraMm;
+        svgClone.dataset.alturaMm = alturaMm;
+
+        const fator = parseFloat(escalaSalva) / 100;
+        svgClone.style.width = (larguraMm * fator).toFixed(2) + "mm";
+        svgClone.style.height = (alturaMm * fator).toFixed(2) + "mm";
+        svgClone.style.display = "block";
+
+        areaDestino.innerHTML = `
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <div style="display: flex; justify-content: space-around; width: 100%; margin-bottom: 8px; font-size: 11px; font-weight: bold; color: #222; letter-spacing: 0.5px;">
+                    <span>OLHO DIREITO</span>
+                    <span>OLHO ESQUERDO</span>
+                </div>
+                <div id="slotSvgTamanhoReal"></div>
+            </div>
+        `;
+        document.getElementById("slotSvgTamanhoReal").appendChild(svgClone);
+
+        modal.style.display = "flex";
+    }
+
+
+    function ajustarEscalaTamanhoReal(porcentagem) {
+        localStorage.setItem("calibracaoTelaVCA", porcentagem);
+        const label = document.getElementById("labelEscalaTamanhoReal");
+        if (label) label.innerText = porcentagem + "%";
+
+        const svg = document.querySelector("#areaDesenhoTamanhoReal svg");
+        if (!svg) return;
+        const fator = parseFloat(porcentagem) / 100;
+        svg.style.width = (parseFloat(svg.dataset.larguraMm) * fator).toFixed(2) + "mm";
+        svg.style.height = (parseFloat(svg.dataset.alturaMm) * fator).toFixed(2) + "mm";
+    }
+
 
     // ========================================================
     // PREFIXO AUTOMÁTICO DA LOJA NO CAMPO "SUA O.S." (TALÃO)
