@@ -622,31 +622,44 @@
             justify-content: center;
             height: 65px;
             cursor: pointer;
+        }
+        .img-oculos-generica,
+        #vcaContornoContainer {
             transition: transform 0.2s ease;
         }
-        .oculos-upload-wrapper:hover {
+        .oculos-upload-wrapper:hover .img-oculos-generica,
+        .oculos-upload-wrapper:hover #vcaContornoContainer {
             transform: scale(1.08);
         }
+
         .tarja-vca-oculos {
             display: none;
             position: absolute;
             bottom: -5px;
             left: 50%;
             transform: translateX(-50%);
+            min-width: 112px;
+            text-align: center;
+            box-sizing: border-box;
             background-color: #28a745;
             color: #ffffff;
             font-size: 10.1px;
             font-weight: bold;
-            padding: 1px 5px;
-            border-radius: 3px;
+            padding: 1px 6px;
+            border-radius: 4px;
             white-space: nowrap;
             box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-            z-index: 10;
-            pointer-events: none;
+            z-index: 20;
+            pointer-events: auto;
+            cursor: pointer;
             text-transform: none;
             line-height: 1.1;
-			
+            transition: background-color 0.15s ease;
         }
+        .tarja-vca-oculos:hover {
+            background-color: #0056b3;
+        }
+
 
         @media print {
             .tarja-vca-oculos {
@@ -660,32 +673,12 @@
             max-height: 62px;
             display: block;
             margin: 0 auto;
-			transform: translateY(-4px);
+            transform: translateY(-4px);
         }
         .oculos-upload-wrapper.com-desenho-vca .img-oculos-generica {
             display: none !important;
         }
-		
-        .btn-olho-tamanho-real {
-            display: none;
-            position: absolute;
-            top: -2px;
-            left: -6px;
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid #ced4da;
-            border-radius: 50%;
-            width: 16px;
-            height: 16px;
-            font-size: 9px;
-            line-height: 1;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 20;
-            padding: 0;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-            transition: transform 0.15s ease, background 0.15s ease;
-        }
+
         #areaDesenhoTamanhoReal svg path {
             stroke-width: 0.65 !important;
         }
@@ -1576,8 +1569,11 @@
                         <div id="boxOculosUploadWrapper" class="oculos-upload-wrapper" onclick="document.getElementById('inputArquivoVCATalao').click()" title="Clique para fazer upload do arquivo .VCA / .OMA">
                             <img src="formas/diagrama_oculos.png" class="img-oculos-generica" style="max-width: 100%; max-height: 100%; object-fit: contain;" alt="Diagrama Óculos">
                             <div id="vcaContornoContainer" style="display:none; width:100%; height:100%;"></div>
-                            <div id="tarjaVcaOculos" class="tarja-vca-oculos"></div>
-							<button type="button" id="btnOlhoTamanhoReal" tabindex="-1" class="btn-olho-tamanho-real" onclick="event.stopPropagation(); abrirModalModeloTamanhoReal();" title="Visualizar modelo em tamanho real">👁️</button>
+                            <div id="tarjaVcaOculos" class="tarja-vca-oculos"
+                                onmouseenter="this.dataset.textoOriginal = this.innerText; this.innerText = 'Visualizar Modelo';"
+                                onmouseleave="if(this.dataset.textoOriginal) this.innerText = this.dataset.textoOriginal;"
+                                onclick="event.stopPropagation(); abrirModalModeloTamanhoReal();"
+                                title="Clique para visualizar o modelo"></div>
 
                         </div>
 
@@ -1772,7 +1768,7 @@
                 <h3 id="tituloModalTamanhoReal" style="font-size: 15px; color: #1a4a75;">👁️ Leitura da Armação</h3>
                 <button type="button" class="modal-close" onclick="document.getElementById('modalModeloTamanhoReal').style.display='none'">&times;</button>
             </div>
-            <div id="infoMedidasTamanhoReal" style="font-size: 12px; font-weight: bold; color: #495057; margin-bottom: 12px; background: #f8f9fa; padding: 6px; border-radius: 4px; border: 1px solid #dee2e6;"></div>
+            <div id="infoMedidasTamanhoReal" style="font-size: 13.5px; font-weight: bold; color: #495057; margin-bottom: 12px; background: #f8f9fa; padding: 6px; border-radius: 4px; border: 1px solid #dee2e6;"></div>
             <div id="areaDesenhoTamanhoReal" style="display: flex; align-items: center; justify-content: center; min-height: 220px; padding: 15px; background: #ffffff; border: 1px dashed #ced4da; border-radius: 6px; overflow: auto;"></div>
             <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: 11px; color: #555;">
                 <span>Ajuste fino de tela (opcional):</span>
@@ -7348,9 +7344,11 @@ function limparBancoDadosCadastro() {
             }
             const tarjaOculos = document.getElementById("tarjaVcaOculos");
             if (tarjaOculos) {
-                tarjaOculos.innerText = "✅Arquivo: " + (vcaSalvo.nome || "arquivo.vca");
+                tarjaOculos.dataset.textoOriginal = "✅Arquivo: " + arquivo.name;
+                tarjaOculos.innerText = tarjaOculos.dataset.textoOriginal;
                 tarjaOculos.style.display = "block";
             }
+
         }
 
 
@@ -7867,9 +7865,11 @@ function limparBancoDadosCadastro() {
 
             const tarjaOculos = document.getElementById("tarjaVcaOculos");
             if (tarjaOculos) {
-                tarjaOculos.innerText = "✅Arquivo: " + arquivo.name;
+                tarjaOculos.dataset.textoOriginal = "✅Arquivo: " + arquivo.name;
+                tarjaOculos.innerText = tarjaOculos.dataset.textoOriginal;
                 tarjaOculos.style.display = "block";
             }
+
 			const modalTamanhoReal = document.getElementById("modalModeloTamanhoReal");
             if (modalTamanhoReal && modalTamanhoReal.style.display === "flex" && typeof abrirModalModeloTamanhoReal === "function") {
                 abrirModalModeloTamanhoReal();
@@ -8040,7 +8040,7 @@ function limparBancoDadosCadastro() {
 
         areaDestino.innerHTML = `
             <div style="display: flex; flex-direction: column; align-items: center;">
-                <div style="display: flex; justify-content: space-around; width: 100%; margin-bottom: 8px; font-size: 11px; font-weight: bold; color: #222; letter-spacing: 0.5px;">
+                <div style="display: flex; justify-content: space-around; width: 100%; margin-bottom: 8px; font-size: 13px; font-weight: bold; color: #222; letter-spacing: 0.5px;">
                     <span>OLHO DIREITO</span>
                     <span>OLHO ESQUERDO</span>
                 </div>
