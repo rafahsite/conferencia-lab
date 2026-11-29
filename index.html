@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CONFERÊNCIA LAB</title>
+    <title>Sistema Ótica Lider</title>
     <link rel="icon" href="formas/icone_lider.png" type="image/png"> 
 	       
 
@@ -28,40 +28,188 @@
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
             background-color: var(--background-color); 
-            padding: 10px; 
+            padding: 15px 15px 15px 96px; /* Espaço reservado para o menu lateral recolhido */
             margin: 0; 
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
-        }
-        .tabs-nav { display: flex; gap: 5px; max-width: 1250px; width: 100%; margin-bottom: 5px; }
-        /* Controla o menu de abas do topo - Versão mais baixa e compacta */
-        .tab-btn {
-            background-color: #e4e6eb;
-            color: #4b4b4b;
-            padding: 4px 10px;      /* REDUZIDO: Diminui a altura e largura interna */
-            font-weight: bold;
-            font-size: 11px;        /* REDUZIDO: Fonte um pouco menor para harmonizar */
-            border-radius: 6px 6px 0 0;
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            transition: padding-left 0.25s ease;
         }
 
-        .tab-btn:hover { background-color: #ABABAB; }
-		/* Padroniza todos os botões de abas ativos em cinza escuro */
-		.tab-btn.active { 
-			background-color: #5a6268 !important; 
-			color: white !important; 
-		}
-		
-		
-        .tab-content { display: none; width: 100%; animation: fadeIn 0.2s ease; }
+        /* MENU LATERAL PROFISSIONAL (SIDEBAR RETRÁTIL) */
+        .sidebar-nav {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 78px; /* Largura recolhida aumentada (antes 62px) */
+            background: linear-gradient(180deg, #1a252f 0%, #243342 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            z-index: 9800;
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            user-select: none;
+        }
+        .sidebar-nav:hover {
+            width: 265px; /* Largura aberta aumentada (antes 235px) */
+        }
+        .sidebar-logo-area {
+            height: 68px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px; /* Centraliza melhor o logotipo redondo */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 14px;
+            cursor: pointer;
+            flex-shrink: 0;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-logo-area img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .sidebar-brand-text {
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            color: #ffffff;
+        }
+        .sidebar-nav:hover .sidebar-brand-text {
+            opacity: 1;
+        }
+        .sidebar-menu-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 8px;
+            gap: 4px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .tab-btn {
+            background-color: transparent;
+            color: #cfd8dc;
+            padding: 12px 18px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            text-align: left;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .tab-btn .nav-icon {
+            font-size: 18px;
+            min-width: 22px;
+            text-align: center;
+            display: inline-block;
+        }
+        .tab-btn .nav-label {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .sidebar-nav:hover .tab-btn .nav-label {
+            opacity: 1;
+        }
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+        .tab-btn.active {
+            background-color: #0056b3 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(0, 86, 179, 0.4);
+        }
+        .sidebar-footer {
+            padding: 10px 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+        .btn-sair-sidebar {
+            color: #ff8a80 !important;
+        }
+        .btn-sair-sidebar:hover {
+            background-color: #cc0000 !important;
+            color: #ffffff !important;
+        }
+
+        /* TELA INICIAL (DASHBOARD DE ATALHOS) */
+        .dashboard-home-wrapper {
+            max-width: 1200px;
+            margin: 15px auto;
+            padding: 25px;
+        }
+        .dashboard-welcome-banner {
+            background: linear-gradient(135deg, #1a252f 0%, #0056b3 100%);
+            color: white;
+            padding: 26px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .dashboard-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 18px;
+        }
+        .dash-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 22px 20px;
+            border: 1px solid #e4e6eb;
+            border-top: 4px solid #0056b3;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .dash-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        .dash-card-icon {
+            font-size: 30px;
+        }
+        .dash-card-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1a252f;
+            text-transform: uppercase;
+        }
+        .dash-card-desc {
+            font-size: 12px;
+            color: #6c757d;
+            line-height: 1.4;
+        }
+		.tab-content { display: none; width: 100%; animation: fadeIn 0.2s ease; }
         .tab-content.active { display: block; }
+
+
          @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .container-planilha { max-width: 1250px; margin: 0 auto; background: #fff; padding: 15px; border-radius: 0 8px 8px 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; width: 100%; box-sizing: border-box; }
+        .container-planilha { max-width: 100%; margin: 0 auto; background: #fff; padding: 15px; border-radius: 0 8px 8px 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; width: 100%; box-sizing: border-box; }
         .header-print { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 25px; border-bottom: 2px solid #ccc; padding-bottom: 15px; width: 100%; }
         .logo-img { max-height: 45px; width: auto; display: block; }
         .logo-img-braslab { max-height: 35px; width: auto; display: block; margin-left: 30px; }
@@ -126,7 +274,7 @@
         .btn-edit-inline { background: none; border: none; padding: 0; cursor: pointer; font-size: 11px; opacity: 0.5; transition: opacity 0.2s, transform 0.2s; display: inline-flex; align-items: center; }
         .btn-edit-inline:hover { opacity: 1; transform: scale(1.2); }
         .input-edit-inline { width: 70px; font-size: 12px; padding: 2px; text-align: center; border: 1px solid var(--primary-color); border-radius: 3px; outline: none; }
-        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding-left: 96px; box-sizing: border-box;}
         .modal-box { background-color: #fff; padding: 20px; border-radius: 8px; width: 90%; max-width: 800px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; max-height: 85vh; display: flex; flex-direction: column; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; } 
         .modal-header h3 { margin: 0; color: #333; }
@@ -218,7 +366,7 @@
         .shape-item { display: flex; flex-direction: column; align-items: center; gap: 0px; font-size: 9.5px; font-weight: bold; color: var(--talao-color); }
         .shape-item input { margin: 0; transform: scale(1.1); cursor: pointer; }
         .lens-shape { width: 45px !important; height: 18px !important; object-fit: contain !important; background-color: transparent !important; border: none !important; border-radius: 0px !important; display: inline-block !important; vertical-align: middle !important; }
-        .modal-pesquisa-talao { display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); align-items: center; justify-content: center; }
+        .modal-pesquisa-talao { display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); align-items: center; justify-content: center; padding-left: 85px; box-sizing: border-box;}
         .modal-conteudo-talao { background-color: #fff; padding: 15px; border-radius: 8px; width: 90%; max-width: 500px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; border: 2px solid var(--talao-color); }
         .modal-fechar-talao { position: absolute; top: 8px; right: 12px; font-size: 20px; font-weight: bold; cursor: pointer; color: #666; }
         .modal-fechar-talao:hover { color: var(--talao-color); }
@@ -277,11 +425,19 @@
 
 
 	@media print {
-		/* Regras gerais de reset para a folha */
-		body { background: white; padding: 0; margin: 0; }
+		/* Zera completamente qualquer recuo lateral do menu na hora de imprimir */
+		html, body { 
+			background: white !important; 
+			padding: 0 !important; 
+			margin: 0 !important; 
+			width: 100% !important; 
+		}
 		
-		/* Ocultações específicas de elementos que não devem ir para o papel */
-		.tabs-nav, .db-loader-box, #planilhaForm, .action-bar, .col-actions, .cell-actions, .config-loja-container, .modal-overlay, #btnImportarMalote, #btnExportarCDAM, #statusBancoMalote, #statusBancoTalao, #statusBancoCadastro, #arquivoCSVCadastro, #btnExportarCadastro, #talao .btn-search-lupa, #cadastro, .cell-deletar-relatorio, .col-acoes-relatorio { display: none !important; }          
+		/* Oculta o novo menu lateral escuro e todos os elementos de tela */
+		.sidebar-nav, #sidebarPrincipal, .tabs-nav, .db-loader-box, #planilhaForm, .action-bar, .col-actions, .cell-actions, .config-loja-container, .modal-overlay, #btnImportarMalote, #btnExportarCDAM, #statusBancoMalote, #statusBancoTalao, #statusBancoCadastro, #arquivoCSVCadastro, #btnExportarCadastro, #talao .btn-search-lupa, #cadastro, .cell-deletar-relatorio, .col-acoes-relatorio { 
+			display: none !important; 
+		}
+
 			/* ========================================================
                CONFIGURAÇÃO DE IMPRESSÃO EXCLUSIVA DA CONFERENCIA
                ======================================================== */
@@ -432,12 +588,20 @@
             box-shadow: none !important;
             max-width: 100% !important;
             width: 100% !important;
-            padding: 10mm 10mm !important;
-            box-sizing: border-box;
+            padding: 5mm 6mm !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
             min-height: 100vh;
             display: flex !important;
             flex-direction: column !important;
         }
+        #malote table { 
+            width: 100% !important; 
+            table-layout: auto !important;
+            border-collapse: collapse !important; 
+            margin-top: 2px !important; 
+        }
+
         #malote .header-print { display: flex !important; flex-direction: column !important; align-items: flex-start !important; margin-bottom: 5px !important; border-bottom: 2px solid #ccc !important; padding-bottom: 6px !important; width: 100% !important; position: static !important; }
         #malote .logo-img { max-height: 45px !important; width: auto !important; display: block !important; margin-top: -20px !important; }
         #malote .nome-loja-titulo { font-size: 18px !important; font-weight: bold !important; text-transform: uppercase !important; margin-top: 5px !important; margin-bottom: 0px !important; color: #333 !important; text-align: center !important; width: 100% !important; position: relative !important; left: auto !important; transform: none !important; }
@@ -460,153 +624,135 @@
         }
     }
 
-        /* MENU LATERAL FLUTUANTE DO TALÃO DE PEDIDOS */
-        .talao-sidebar-dock {
-            position: fixed;
-            left: 0;
-            top: 230px;
+        /* LAYOUT FLEX DO TALÃO + PAINEL LATERAL DE AÇÕES */
+        .talao-layout-wrapper {
             display: flex;
-            align-items: stretch;
-            z-index: 9500;
-            font-family: Arial, sans-serif;
-            box-shadow: 2px 4px 16px rgba(0, 0, 0, 0.16);
-            border-radius: 0 10px 10px 0;
-            overflow: hidden;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 18px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .talao-layout-wrapper .talao-container {
+            margin: 0 !important;
+        }
+        .talao-acoes-card {
+            width: 215px;
             background: #ffffff;
             border: 1px solid #dee2e6;
-            border-left: none;
-        }
-
-        .talao-sidebar-icons {
-            width: 52px;
-            background: #f8f9fa;
-            border-right: 1px solid #e9ecef;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 10px 0;
-            gap: 8px;
-        }
-        .talao-dock-icon-btn {
-            width: 38px;
-            height: 38px;
-            border: none;
-            background: transparent;
+            border-top: 4px solid var(--talao-color);
             border-radius: 8px;
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s, transform 0.15s;
-            padding: 0;
-        }
-        .talao-sidebar-icons {
-            width: 52px;
-            background: #f8f9fa;
-            border-right: 1px solid #e9ecef;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            padding: 12px 0;
             gap: 8px;
-        }
-        .talao-dock-icon-btn {
-            width: 38px;
-            height: 38px;
-            border: none;
-            background: transparent;
-            border-radius: 8px;
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s, transform 0.15s;
-            padding: 0;
-        }
-        .talao-dock-icon-btn:hover {
-            background: #e2e8f0;
-            transform: scale(1.06);
-        }
-        .talao-sidebar-panel {
-            width: 0 !important;
-            opacity: 0 !important;
-            padding: 12px 0 !important;
-            overflow: hidden !important;
-            transition: width 0.25s ease, opacity 0.2s ease, padding 0.25s ease !important;
-            background: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            gap: 8px;
-            white-space: nowrap;
-        }
-        .talao-sidebar-dock:hover .talao-sidebar-panel,
-        .talao-sidebar-dock.aberto .talao-sidebar-panel {
-            width: 215px !important;
-            opacity: 1 !important;
-            padding: 12px 14px !important;
-        }
-		
-        #menuLateralTalao button.talao-sidebar-link:hover,
-        #menuLateralTalao button.talao-dock-icon-btn:hover {
-            background-color: #cbd5e1 !important;
-            background: #cbd5e1 !important;
-            color: #003d80 !important;
-        }
-
-        .talao-sidebar-link {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            height: 38px;
-            background: transparent;
-            border: none;
-            color: #007791;
-            font-size: 13px;
-            font-weight: bold;
-            padding: 0 8px;
-            text-align: left;
-            cursor: pointer;
-            border-radius: 6px;
-            width: 100%;
-            box-sizing: border-box;
-            transition: background 0.15s, color 0.15s;
-        }
-
-        /* BOTÃO FLUTUANTE LIMPAR TELA DO TALÃO (ACIMA DO MENU LATERAL) */
-        .btn-limpar-tela-talao-topo {
             position: fixed;
-            left: 0;
-            top: 185px;
-            z-index: 9501;
-            background: #cc0000 !important;
-            color: #ffffff !important;
-            border: 1px solid #a30000;
-            border-left: none;
-            border-radius: 0 8px 8px 0;
-            padding: 7px 12px;
+            left: 200px;
+            top: 150px;
+            z-index: 9500;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        .talao-acoes-titulo {
             font-size: 11px;
             font-weight: bold;
-            cursor: pointer;
-            box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.18);
-            display: inline-flex;
+            color: #495057;
+            text-transform: uppercase;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 6px;
+            margin-bottom: 2px;
+            letter-spacing: 0.4px;
+            display: flex;
             align-items: center;
-            gap: 5px;
-            transition: background 0.2s;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+        .talao-acoes-titulo:hover {
+            color: var(--talao-color);
         }
 
-        .btn-limpar-tela-talao-topo:hover {
-            background: #990000 !important;
+        /* ESTADO RECOLHIDO (BOLINHA FLUTUANTE COM ÍCONE ⚡) */
+        .talao-acoes-card.recolhido {
+            width: 48px !important;
+            height: 48px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            border: 2px solid #ffffff !important;
+            background: var(--talao-color) !important;
+            justify-content: center !important;
+            align-items: center !important;
+            box-shadow: 0 4px 14px rgba(179, 36, 41, 0.45) !important;
+            cursor: pointer;
+        }
+        .talao-acoes-card.recolhido:hover {
+            transform: scale(1.1);
+        }
+        .talao-acoes-card.recolhido .talao-acao-btn,
+        .talao-acoes-card.recolhido #statusArquivoVCATalao,
+        .talao-acoes-card.recolhido .texto-titulo-acoes,
+        .talao-acoes-card.recolhido .seta-toggle-acoes {
+            display: none !important;
+        }
+        .talao-acoes-card.recolhido .talao-acoes-titulo {
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100%;
+            height: 100%;
+            justify-content: center !important;
+            align-items: center !important;
+            font-size: 22px !important;
+            color: #ffffff !important;
+        }
+
+        .talao-acao-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 12px;
+            background: #f8f9fa;
+            color: #1a252f;
+            border: 1px solid #e4e6eb;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: bold;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .talao-acao-btn:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
             transform: translateX(2px);
+        }
+        .talao-acao-btn.btn-enviar-destaque {
+            background: #e8f5e9;
+            color: #1b5e20;
+            border-color: #c8e6c9;
+        }
+        .talao-acao-btn.btn-enviar-destaque:hover {
+            background: #28a745;
+            color: #ffffff;
+        }
+        .talao-acao-btn.btn-limpar-destaque {
+            background: #ffebee;
+            color: #b71c1c;
+            border-color: #ffcdd2;
+            margin-top: 4px;
+        }
+        .talao-acao-btn.btn-limpar-destaque:hover {
+            background: #cc0000;
+            color: #ffffff;
         }
 
     @media print {
-        .no-print, #dropdownOpticasTalaoCustom { display: none !important; }
-        .talao-sidebar-dock, .btn-limpar-tela-talao-topo { display: none !important; }
+        .no-print, #dropdownOpticasTalaoCustom, .talao-acoes-card { display: none !important; }
+        .talao-layout-wrapper { display: block !important; }
     }
+
 	
 	   /* Força visualização em MAIÚSCULO apenas nos campos digitáveis do Talão */
         #talao input[type="text"],
@@ -699,6 +845,200 @@
             }
         }
 
+    /* ========================================================
+       ADAPTAÇÃO RESPONSIVA PARA CELULAR (TELA ATÉ 768PX)
+       ======================================================== */
+    @media (max-width: 768px) {
+        /* Libera a largura total da tela e reserva espaço para o menu inferior */
+        body {
+            padding: 10px 10px 75px 10px !important;
+            width: 100% !important;
+            overflow-x: hidden;
+        }
+
+        /* Transforma o Menu Lateral em Barra Inferior estilo App */
+        .sidebar-nav {
+            top: auto !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 60px !important;
+            flex-direction: row !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25) !important;
+        }
+        .sidebar-nav:hover {
+            width: 100vw !important;
+        }
+        .sidebar-logo-area,
+        .sidebar-brand-text,
+        .tab-btn .nav-label {
+            display: none !important;
+        }
+        .sidebar-menu-list {
+            flex-direction: row !important;
+            padding: 0 4px !important;
+            gap: 2px !important;
+            overflow-x: auto !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+        }
+        .sidebar-footer {
+            padding: 0 4px !important;
+            border-top: none !important;
+            border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+        }
+        .tab-btn {
+            padding: 8px 10px !important;
+            justify-content: center !important;
+            width: auto !important;
+        }
+
+        /* Tela Inicial (Dashboard) em 1 coluna no celular */
+        .dashboard-home-wrapper {
+            padding: 10px !important;
+            margin: 5px auto !important;
+        }
+        .dashboard-welcome-banner {
+            padding: 18px !important;
+            text-align: center;
+            justify-content: center !important;
+        }
+        .dashboard-cards-grid {
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+        }
+
+        /* Cabeçalhos internos sem sobreposição */
+        .header-print {
+            flex-direction: column !important;
+            gap: 8px !important;
+            text-align: center !important;
+        }
+        .nome-loja-titulo {
+            position: static !important;
+            transform: none !important;
+            margin: 4px 0 !important;
+            font-size: 15px !important;
+        }
+        .header-print > div:last-child {
+            position: static !important;
+            transform: none !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+        }
+
+        /* Seletores de Loja e Conferente empilhados */
+        .config-loja-container,
+        #malote .linha-dados-malote {
+            flex-direction: column !important;
+            margin-top: 0 !important;
+            gap: 8px !important;
+        }
+        .conferente-box,
+        #malote .lacre-input-container {
+            max-width: 100% !important;
+            width: 100% !important;
+        }
+
+        /* Formulários empilhados em 100% da largura */
+        .form-group {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            flex-wrap: wrap !important;
+        }
+        .form-group .input-box {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        /* Botões quebram linha sem sair da tela */
+        .botoes-formulario-container {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+        .botoes-formulario-container button {
+            flex: 1 1 45% !important;
+            height: 34px !important;
+            font-size: 12px !important;
+        }
+
+        /* Talão de Pedidos e Cartão de Ações empilhados */
+        .talao-layout-wrapper {
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 12px !important;
+        }
+        .talao-container {
+            max-width: 100% !important;
+            width: 100% !important;
+        }
+        .talao-acoes-card {
+            position: static !important;
+            left: auto !important;
+            top: auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        #talao .btn-print-top {
+            display: none !important; /* No celular usa os botões grandes do cartão abaixo */
+        }
+
+        /* Modais ajustados à tela do celular */
+        .modal-box,
+        .modal-conteudo-talao {
+            width: 95% !important;
+            padding: 14px !important;
+        }
+		.modal-overlay,
+        .modal-pesquisa-talao {
+            padding-left: 0 !important;
+        }
+		
+		/* Cabeçalho das tabelas compacto em uma única linha no celular */
+        table th {
+            white-space: nowrap !important;
+            padding: 6px 8px !important;
+            font-size: 10.5px !important;
+            height: auto !important;
+            line-height: 1.2 !important;
+        }
+        table td {
+            white-space: nowrap !important;
+            padding: 6px 8px !important;
+            font-size: 11.5px !important;
+        }
+
+
+		
+		        /* Cabeçalhos internos das abas (Relatórios, Cadastro, Recebidos) no celular */
+        #relatorios .container-planilha > div:first-child,
+        #cadastro .container-planilha > div:first-child,
+        #malotes_recebidos .container-planilha > div:first-child,
+        #talao_recebidos .container-planilha > div:first-child {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 10px !important;
+        }
+        #relatorios .container-planilha > div:first-child h2,
+        #cadastro .container-planilha > div:first-child h2,
+        #malotes_recebidos .container-planilha > div:first-child h2,
+        #talao_recebidos .container-planilha > div:first-child h2 {
+            font-size: 16px !important;
+            width: 100% !important;
+        }
+        #relatorios .container-planilha > div:first-child > div,
+        #cadastro .container-planilha > div:first-child > div,
+        #malotes_recebidos .container-planilha > div:first-child > div,
+        #talao_recebidos .container-planilha > div:first-child > div {
+            flex-wrap: wrap !important;
+            width: 100% !important;
+        }
+
+    }
+
     </style>
 </head>
 <body>
@@ -721,22 +1061,115 @@
 
 
 
-<div class="tabs-nav">
-    <button class="tab-btn active" data-tab="planilha" onclick="alternarAba('planilha')">📊 CONFERÊNCIA LAB</button>
-    <button class="tab-btn" data-tab="relatorios" onclick="alternarAba('relatorios')">📈 RELATÓRIOS</button>
-    <button class="tab-btn" data-tab="cadastro" onclick="alternarAba('cadastro')">⚙️ CADASTRO</button>
-	<button class="tab-btn" data-tab="malote" onclick="alternarAba('malote')">📦 CAPA MALOTE</button>
-	<button class="tab-btn" data-tab="malotes_recebidos" onclick="alternarAba('malotes_recebidos')">📥 MALOTES RECEBIDOS</button>
-    <button class="tab-btn" data-tab="talao" onclick="alternarAba('talao')">📋 TALÃO DE PEDIDOS</button>
-    <button class="tab-btn" data-tab="talao_recebidos" onclick="alternarAba('talao_recebidos')">📥 TALÃO RECEBIDOS</button>
+<!-- NOVO MENU LATERAL RETRÁTIL (SIDEBAR) -->
+<aside class="sidebar-nav" id="sidebarPrincipal">
+    <div class="sidebar-logo-area" onclick="alternarAba('inicio')" title="Voltar para a Tela Inicial">
+        <img src="formas/icone_lider.png" alt="Ótica Líder">
+        <span class="sidebar-brand-text">ÓTICA LIDER</span>
+    </div>
 
-	
-	    <button type="button" class="tab-btn" onclick="sairDoSistemaSupabase()" style="margin-left: auto; background-color: #cc0000; color: white;">🚪 Sair</button>
+    <div class="sidebar-menu-list">
+        <button type="button" class="tab-btn active" data-tab="inicio" onclick="alternarAba('inicio')">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Tela Inicial</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="planilha" onclick="alternarAba('planilha')">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Conferência Lab</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="relatorios" onclick="alternarAba('relatorios')">
+            <span class="nav-icon">📈</span>
+            <span class="nav-label">Relatórios</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="cadastro" onclick="alternarAba('cadastro')">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">Cadastro</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="malote" onclick="alternarAba('malote')">
+            <span class="nav-icon">📦</span>
+            <span class="nav-label">Capa Malote</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="malotes_recebidos" onclick="alternarAba('malotes_recebidos')">
+            <span class="nav-icon">📥</span>
+            <span class="nav-label">Malotes Recebidos</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="talao" onclick="alternarAba('talao')">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">Talão de Pedidos</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="talao_recebidos" onclick="alternarAba('talao_recebidos')">
+            <span class="nav-icon">🗂️</span>
+            <span class="nav-label">Talão Recebidos</span>
+        </button>
+    </div>
 
+    <div class="sidebar-footer">
+        <button type="button" class="tab-btn btn-sair-sidebar" onclick="sairDoSistemaSupabase()">
+            <span class="nav-icon">🚪</span>
+            <span class="nav-label">Sair do Sistema</span>
+        </button>
+    </div>
+</aside>
+
+<!-- NOVA TELA INICIAL DE APRESENTAÇÃO (DASHBOARD) -->
+<div id="inicio" class="tab-content active">
+    <div class="dashboard-home-wrapper">
+        <div class="dashboard-welcome-banner">
+            <div>
+                <h2 style="margin: 0 0 6px 0; font-size: 22px;">👋 Bem-vindo ao Sistema Ótica Lider</h2>
+                <p style="margin: 0; font-size: 13px; opacity: 0.9;">Selecione abaixo o módulo que deseja acessar ou utilize o menu lateral rápido.</p>
+            </div>
+            <img src="formas/logo_lider_transparente.png" alt="Ótica Líder" style="max-height: 46px; filter: brightness(0) invert(1);">
+        </div>
+
+        <div class="dashboard-cards-grid">
+            <div class="dash-card" data-card-tab="planilha" onclick="alternarAba('planilha')" style="border-top-color: #0056b3;">
+                <div class="dash-card-icon">📊</div>
+                <div class="dash-card-title">Conferência Lab</div>
+                <div class="dash-card-desc">Lançamento diário de conferência de lentes, notas fiscais e geração de capa.</div>
+            </div>
+
+            <div class="dash-card" data-card-tab="relatorios" onclick="alternarAba('relatorios')" style="border-top-color: #17a2b8;">
+                <div class="dash-card-icon">📈</div>
+                <div class="dash-card-title">Relatórios</div>
+                <div class="dash-card-desc">Consulta de produção por período, filial, fornecedor e fechamento financeiro.</div>
+            </div>
+
+            <div class="dash-card" data-card-tab="cadastro" onclick="alternarAba('cadastro')" style="border-top-color: #6c757d;">
+                <div class="dash-card-icon">⚙️</div>
+                <div class="dash-card-title">Cadastro</div>
+                <div class="dash-card-desc">Gerenciamento de lentes, filiais, fornecedores, tratamentos e serviços.</div>
+            </div>
+
+            <div class="dash-card" data-card-tab="malote" onclick="alternarAba('malote')" style="border-top-color: #28a745;">
+                <div class="dash-card-icon">📦</div>
+                <div class="dash-card-title">Capa Malote</div>
+                <div class="dash-card-desc">Preenchimento de envio de malotes das lojas para o laboratório e impressão.</div>
+            </div>
+
+            <div class="dash-card" data-card-tab="malotes_recebidos" onclick="alternarAba('malotes_recebidos')" style="border-top-color: #fd7e14;">
+                <div class="dash-card-icon">📥</div>
+                <div class="dash-card-title">Malotes Recebidos</div>
+                <div class="dash-card-desc">Conferência em tempo real dos malotes enviados pelas filiais ao laboratório.</div>
+            </div>
+
+            <div class="dash-card" data-card-tab="talao" onclick="alternarAba('talao')" style="border-top-color: #b32429;">
+                <div class="dash-card-icon">📋</div>
+                <div class="dash-card-title">Talão de Pedidos</div>
+                <div class="dash-card-desc">Emissão de pedidos digitais, leitura de arquivo .VCA e envio ao laboratório.</div>
+            </div>
+
+            <div class="dash-card" data-card-tab="talao_recebidos" onclick="alternarAba('talao_recebidos')" style="border-top-color: #6f42c1;">
+                <div class="dash-card-icon">🗂️</div>
+                <div class="dash-card-title">Talão Recebidos</div>
+                <div class="dash-card-desc">Recebimento de talões das lojas e cópia rápida para integração Braslab.</div>
+            </div>
+        </div>
+    </div>
 </div>
 
 
-    <div id="planilha" class="tab-content active">
+    <div id="planilha" class="tab-content">
         <div class="container-planilha">
 				<div class="header-print" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; padding-bottom: 8px; position: relative;">
 					<!-- Logotipo isolado à esquerda -->
@@ -1405,51 +1838,11 @@
         </div>
     </div>
 
-    <!-- A partir daqui a estrutura do seu Talão passa a funcionar normalmente -->
-    <div id="talao" class="tab-content" >
-	
-        <!-- BOTÃO LIMPAR TELA ACIMA DO MENU LATERAL -->
-        <button type="button" id="btnLimparTelaTalaoTopo" class="btn-limpar-tela-talao-topo" onclick="limparTelaTalaoCompleta()" title="Limpar todos os campos do Talão">
-            🧹 Limpar Talão
-        </button>
-
-        <!-- MENU LATERAL FLUTUANTE DO TALÃO -->
-        <div id="menuLateralTalao" class="talao-sidebar-dock">
-            <div class="talao-sidebar-icons">                
-                <button type="button" class="talao-dock-icon-btn" title="Enviar Talão para o Laboratório" onclick="document.querySelector('#talao .btn-print-top[style*=&quot;#28a745&quot;]')?.click()">📤</button>
-                <button type="button" class="talao-dock-icon-btn" title="Imprimir Talão" onclick="imprimirTalaoComNome()">🖨️</button>
-			    <button type="button" class="talao-dock-icon-btn item-braslab-dock" title="Copiar para Braslab" onclick="copiarTalaoParaBraslab()">📋</button>                
-				<button type="button" class="talao-dock-icon-btn" title="Upload Arquivo .VCA / .OMA" onclick="document.getElementById('inputArquivoVCATalao').click()">📂</button>
-                <button type="button" class="talao-dock-icon-btn" title="Limpar Arquivo .VCA" onclick="limparArquivoVCATalao()">🗑️</button>
-				<button type="button" class="talao-dock-icon-btn" title="Visualizar Modelo em Tamanho real" onclick="abrirModalModeloTamanhoReal()">👁️</button>
-                <button type="button" class="talao-dock-icon-btn" title="Fixar / Recolher Menu" onclick="document.getElementById('menuLateralTalao').classList.toggle('aberto')">📌</button>
-            </div>
-            <div class="talao-sidebar-panel">
-                </button>
-                <button type="button" class="talao-sidebar-link" onclick="document.querySelector('#talao .btn-print-top[style*=&quot;#28a745&quot;]')?.click()">
-                    <span class="seta">&gt;</span> Enviar Talão
-                </button>
-                <button type="button" class="talao-sidebar-link" onclick="imprimirTalaoComNome()">
-                    <span class="seta">&gt;</span> Imprimir Talão
-                </button>
-				<button type="button" class="talao-sidebar-link item-braslab-dock" onclick="copiarTalaoParaBraslab()">
-                    <span class="seta">&gt;</span> Copiar Braslab
-                </button>
-				<button type="button" class="talao-sidebar-link" onclick="document.getElementById('inputArquivoVCATalao').click()">
-                    <span class="seta">&gt;</span> Upload (.vca / .oma)
-                <button type="button" class="talao-sidebar-link" onclick="limparArquivoVCATalao()">
-                    <span class="seta">&gt;</span> Limpar Arquivo
-                </button>
-				<button type="button" class="talao-sidebar-link item-braslab-dock" onclick="abrirModalModeloTamanhoReal()">
-                    <span class="seta">&gt;</span> Visualizar Modelo
-                </button>
-                <div id="statusArquivoVCATalao" style="font-size: 15px; color: #28a745; font-weight: bold; margin-top: 2px; padding-left: 8px; display: none;"></div>
-            </div>
-
-            <input type="file" id="inputArquivoVCATalao" accept=".vca,.oma,.txt,.dat,.xml,.csv,.mdk" style="display: none;" onchange="processarArquivoVCATalao(this)">
-        </div>
-
-	
+	<!-- A partir daqui a estrutura do seu Talão passa a funcionar normalmente -->
+	<div id="talao" class="tab-content">
+      <div class="talao-layout-wrapper">
+            
+        <!-- FORMULÁRIO DO TALÃO -->
         <div class="talao-container">
 
             <div class="header">
@@ -1643,8 +2036,48 @@
                     <div class="field-box">Médico:<input type="text" id="talao_medico" name="talao_medico"></div>
                     <div class="field-box">CRM:<input type="text" id="talao_crm" name="talao_crm"></div>
                 </div>
+        </div>
+
+            <!-- LISTA DE OPÇÕES AO LADO DO TALÃO -->
+            <div id="menuLateralTalao" class="talao-acoes-card no-print">
+                <div class="talao-acoes-titulo" onclick="alternarJanelaAcoesTalao()" title="Clique para recolher ou expandir">
+                    <span>⚡ <span class="texto-titulo-acoes">Ações do Talão</span></span>
+                    <span class="seta-toggle-acoes" style="font-size: 13px; opacity: 0.7;">−</span>
+                </div>
+
+
+                <button type="button" class="talao-acao-btn btn-enviar-destaque" onclick="enviarTalao()">
+                    <span>📤</span> Enviar Talão
+                </button>
+                <button type="button" class="talao-acao-btn" onclick="imprimirTalaoComNome()">
+                    <span>🖨️</span> Imprimir Talão
+                </button>
+                <button type="button" class="talao-acao-btn item-braslab-dock" onclick="copiarTalaoParaBraslab()">
+                    <span>📋</span> Copiar Braslab
+                </button>
+                <button type="button" class="talao-acao-btn" onclick="document.getElementById('inputArquivoVCATalao').click()">
+                    <span>📂</span> Upload (.vca / .oma)
+                </button>
+                <button type="button" class="talao-acao-btn" onclick="limparArquivoVCATalao()">
+                    <span>🗑️</span> Limpar Arquivo
+                </button>
+                <button type="button" class="talao-acao-btn item-braslab-dock" onclick="abrirModalModeloTamanhoReal()">
+                    <span>👁️</span> Visualizar Modelo
+                </button>
+
+                <div id="statusArquivoVCATalao" style="font-size: 12px; color: #28a745; font-weight: bold; padding: 4px 6px; background: #e8f5e9; border-radius: 4px; display: none;"></div>
+
+                <button type="button" id="btnLimparTelaTalaoTopo" class="talao-acao-btn btn-limpar-destaque" onclick="limparTelaTalaoCompleta()">
+                    <span>🧹</span> Limpar Talão
+                </button>
+
+                <input type="file" id="inputArquivoVCATalao" accept=".vca,.oma,.txt,.dat,.xml,.csv,.mdk" style="display: none;" onchange="processarArquivoVCATalao(this)">
             </div>
-		</div>
+
+      </div> <!-- Fim de .talao-layout-wrapper -->
+   
+	</div>
+	
 		
     <!-- ABA: TALÕES RECEBIDOS DAS LOJAS -->
     <div id="talao_recebidos" class="tab-content">
@@ -2024,23 +2457,31 @@
 
         abasRestritasLab.forEach(tab => {
             const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
-            if (btn) btn.style.display = ehLoja ? "none" : "inline-block";
+            if (btn) btn.style.display = ehLoja ? "none" : "flex";
+
+            const card = document.querySelector(`.dash-card[data-card-tab="${tab}"]`);
+            if (card) card.style.display = ehLoja ? "none" : "flex";
         });
 
         const btnBraslab = document.getElementById("btnCopiarBraslab");
         if (btnBraslab) btnBraslab.style.display = ehLoja ? "none" : "inline-flex";
 
-        // Oculta todo o menu lateral flutuante do Talão para lojas@oticalider.com
         const menuLateral = document.getElementById("menuLateralTalao");
-        if (menuLateral) menuLateral.style.display = ehLoja ? "none" : "flex";
-
-        if (ehLoja) {
-            alternarAba("malote");
+        if (menuLateral) {
+            menuLateral.style.display = "flex"; // Mantém o cartão visível para ambos
+            
+            // Esconde todos os botões do cartão para lojas, exceto o botão de Limpar Talão
+            menuLateral.querySelectorAll(".talao-acao-btn").forEach(botao => {
+                if (botao.id === "btnLimparTelaTalaoTopo") {
+                    botao.style.display = "flex";
+                } else {
+                    botao.style.display = ehLoja ? "none" : "flex";
+                }
+            });
         }
+
+        alternarAba("inicio");
     }
-
-
-
 
     async function carregarDadosDaNuvem() {
         // 1. Carrega Lentes
@@ -2541,7 +2982,7 @@
         }
 
 
-        var ultimaAba = localStorage.getItem("abaAtivaPlanilha") || "planilha";
+        var ultimaAba = "inicio";
         alternarAba(ultimaAba);
 
         if (document.getElementById("data")) document.getElementById("data").value = obterDataBrasilia();
@@ -3932,10 +4373,17 @@ if (document.getElementById("arquivoCSV")) {
 async function gerarPDFouImprimir() {
     var nomeConferente = document.getElementById("conferenteInput").value.trim();
     if (nomeConferente === "") {
-        abrirModalAvisoSistema("Conferente Obrigatório", "Por favor, preencha o NOME DO CONFERENTE antes de Salvar em PDF ou imprimir!", "aviso");
-        document.getElementById("conferenteInput").focus();
+        abrirModalAvisoSistema(
+            "Conferente Obrigatório",
+            "Por favor, preencha o NOME DO CONFERENTE antes de Salvar em PDF ou imprimir!",
+            "aviso",
+            function() {
+                document.getElementById("conferenteInput").focus();
+            }
+        );
         return;
     }
+
 
     var linhasTabela = document.querySelectorAll("#corpoTabela tr");
     if (linhasTabela.length > 0) {
@@ -4082,7 +4530,8 @@ async function gerarPDFouImprimir() {
                 tr:nth-child(even) { background-color: #fafafa; }
                 .rodape-conferido { margin-top: auto; padding-top: 40px; font-size: 11px; font-weight: bold; color: #000; width: 100%; text-align: left; text-transform: uppercase; }
                 #btnImportarMalote, #btnExportarCDAM, #statusBancoMalote { display: none !important; }
-                @media print { .painel-acoes { display: none !important; } body { padding: 0; } }
+                @page { size: landscape; margin: 11mm; }
+				@media print { .painel-acoes { display: none !important; } body { padding: 0; } }
                 .fornecedor-impressao { font-family: Arial, sans-serif; font-size: 12px; font-weight: bold; margin-top: 7px; transform: translateY(-8px); text-transform: uppercase; color: #000; text-align: right; width: 95%; }
             </style>
         </head>
@@ -4516,6 +4965,19 @@ async function gerarPDFouImprimir() {
         }
     });
 
+    function alternarJanelaAcoesTalao() {
+        const card = document.getElementById("menuLateralTalao");
+        if (!card) return;
+        card.classList.toggle("recolhido");
+        localStorage.setItem("painelAcoesTalaoRecolhido", card.classList.contains("recolhido") ? "1" : "0");
+    }
+
+    // Restaura automaticamente se você deixou aberto ou recolhido da última vez
+    window.addEventListener("DOMContentLoaded", function() {
+        if (localStorage.getItem("painelAcoesTalaoRecolhido") === "1") {
+            document.getElementById("menuLateralTalao")?.classList.add("recolhido");
+        }
+    });
 
 
     // ========================================================
@@ -5895,7 +6357,8 @@ function imprimirCapaDiretaDoRelatorio() {
                 td { border: 1px solid #000; padding: 5px 6px; text-align: center; font-size: 12px; }
                 tr:nth-child(even) { background-color: #fafafa; }
                 .rodape-conferido { margin-top: auto; padding-top: 40px; font-size: 11px; font-weight: bold; color: #000; width: 100%; text-align: left; text-transform: uppercase; }
-                @media print { body { padding: 0; } }
+                @page { size: landscape; margin: 11mm; }
+				@media print { body { padding: 0; } }
                 .fornecedor-impressao { font-family: Arial, sans-serif; font-size: 12px; font-weight: bold; margin-top: 7px; transform: translateY(-8px); text-transform: uppercase; color: #000; text-align: right; width: 95%; }
             </style>
         </head>
@@ -6386,7 +6849,9 @@ function limparBancoDadosCadastro() {
     }
 
     // 2. Envia os dados da tabela da Capa Malote para o Supabase (com trava contra clique duplo)
-    function abrirModalAvisoSistema(titulo, mensagem, tipo = "sucesso") {
+    var acaoAoFecharAvisoSistema = null;
+
+    function abrirModalAvisoSistema(titulo, mensagem, tipo = "sucesso", onOk = null) {
         var modal = document.getElementById("modalAvisoSistema");
         var box = document.getElementById("boxAvisoSistema");
         var icone = document.getElementById("iconeAvisoSistema");
@@ -6396,6 +6861,7 @@ function limparBancoDadosCadastro() {
 
         if (!modal) return;
 
+        acaoAoFecharAvisoSistema = onOk;
         elTitulo.innerText = titulo;
         elTexto.innerText = mensagem;
 
@@ -6420,7 +6886,13 @@ function limparBancoDadosCadastro() {
     function fecharModalAvisoSistema() {
         var modal = document.getElementById("modalAvisoSistema");
         if (modal) modal.style.display = "none";
+        var acao = acaoAoFecharAvisoSistema;
+        acaoAoFecharAvisoSistema = null;
+        if (typeof acao === "function") {
+            setTimeout(acao, 50);
+        }
     }
+
 
     // 2. Envia os dados da tabela da Capa Malote para o Supabase (com modal próprio anti-bloqueio)
     async function enviarDadosCapaMaloteNuvem() {
@@ -7344,13 +7816,11 @@ function limparBancoDadosCadastro() {
             }
             const tarjaOculos = document.getElementById("tarjaVcaOculos");
             if (tarjaOculos) {
-                tarjaOculos.dataset.textoOriginal = "✅Arquivo: " + arquivo.name;
+                tarjaOculos.dataset.textoOriginal = "✅Arquivo: " + (vcaSalvo.nome || "arquivo.vca");
                 tarjaOculos.innerText = tarjaOculos.dataset.textoOriginal;
                 tarjaOculos.style.display = "block";
             }
-
         }
-
 
         if (dbSupabase && item.status !== "Aberto") {
             await dbSupabase.from("taloes_enviados").update({ status: "Aberto" }).eq("id", idRegistro);
@@ -7363,9 +7833,7 @@ function limparBancoDadosCadastro() {
         aplicarPrefixoLojaNaOSTalao();
         abrirModalAvisoSistema("Talão Carregado!", `Os dados da OS ${item.os} (${item.loja}) foram preenchidos no Talão de Pedidos.`, "sucesso");
         document.querySelectorAll('#talao .format-grau').forEach(aplicarCorGrauTalao);
-
     }
-
 
 
     async function excluirTalaoRecebido(idRegistro, osNum) {
