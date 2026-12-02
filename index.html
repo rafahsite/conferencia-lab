@@ -549,6 +549,8 @@
             #talao .armacao-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px 12px !important; }
             #talao .armacao-grid .checkbox-item { font-size: 9.5px !important; color: var(--talao-color) !important; }
             #talao .btn-print-top { display: none !important; }
+			#talao_condicao_aro { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; background: transparent !important;}
+
         }
 
 	/* ========================================================
@@ -704,7 +706,7 @@
             flex-direction: column;
             gap: 8px;
             position: fixed;
-            left: 120px;
+            left: 200px;
             top: 150px;
             z-index: 9500;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -938,6 +940,66 @@
                 display: none !important;
             }
         }
+
+        /* LETREIRO ROLANTE DE AVISO DE BACKUP MENSAL */
+        .ticker-backup-wrapper {
+            display: none;
+            width: 100%;
+            overflow: hidden;
+            background: linear-gradient(90deg, #fff3cd 0%, #ffe69c 50%, #fff3cd 100%);
+            border: 1px solid #ffeeba;
+            border-left: 5px solid #e0a800;
+            color: #856404;
+            padding: 8px 34px 8px 0;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            cursor: pointer;
+            position: relative;
+            box-sizing: border-box;
+        }
+        .btn-fechar-ticker-backup {
+            position: absolute;
+            top: 3px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(133, 100, 4, 0.14);
+            color: #856404;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            z-index: 5;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-fechar-ticker-backup:hover {
+            background: #cc0000;
+            color: #ffffff;
+        }
+
+        .ticker-backup-texto {
+            display: inline-block;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 600;
+            padding-left: 100%;
+            animation: rolarAvisoBackup 18s linear infinite;
+        }
+        .ticker-backup-wrapper:hover .ticker-backup-texto {
+            animation-play-state: paused;
+        }
+        @keyframes rolarAvisoBackup {
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
 
 
     /* ========================================================
@@ -1315,6 +1377,15 @@
         </div>
 
         <div class="dashboard-welcome-banner">
+			<!-- LETREIRO ROLANTE DE BACKUP MENSAL (APENAS LABORATÓRIO) -->
+			<div id="bannerAvisoBackupMensal" class="ticker-backup-wrapper" onclick="alternarAba('cadastro'); alternarSubAbaCadastro('subcad_backup_nuvem', document.querySelector('[onclick*=\'subcad_backup_nuvem\']'));" title="Clique para ir direto para a tela de Backup">
+            <button type="button" class="btn-fechar-ticker-backup" onclick="event.stopPropagation(); document.getElementById('bannerAvisoBackupMensal').style.display='none';" title="Fechar aviso">&times;</button>
+            <div class="ticker-backup-texto">
+                ⚠️ LEMBRETE DE BACKUP MENSAL: Você ainda não baixou o backup completo do banco de dados neste mês (<span id="mesAtualAvisoBackup"></span>). &nbsp;👉&nbsp; <u>Clique aqui para fazer o backup agora!</u>
+            </div>
+			</div>
+
+	
             <div>
                 <h2 style="margin: 0 0 6px 0; font-size: 22px;">👋 Bem-vindo ao Sistema Ótica Lider</h2>
                 <p style="margin: 0; font-size: 13px; opacity: 0.9;">Selecione abaixo o módulo que deseja acessar ou utilize o menu lateral rápido.</p>
@@ -1656,7 +1727,9 @@
                 <button type="button" class="subtab-cad-btn" onclick="alternarSubAbaCadastro('subcad_tratamentos', this)">✨ Tratamentos / Antirreflexo</button>
                 <button type="button" class="subtab-cad-btn" onclick="alternarSubAbaCadastro('subcad_coloracao', this)">🎨 Coloração</button>
                 <button type="button" class="subtab-cad-btn" onclick="alternarSubAbaCadastro('subcad_servicos_montagem', this)">🛠️ Serviços / Montagem</button>
+                <button type="button" class="subtab-cad-btn" onclick="alternarSubAbaCadastro('subcad_backup_nuvem', this)">💾 Backup & Limpeza</button>
             </div>
+
 
             <!-- CONTEÚDO DAS SUB-ABAS -->
             <div style="width: 100%; margin-bottom: 15px;">
@@ -1827,9 +1900,69 @@
                         </div>
                     </div>
                 </div>
+				                <!-- SUB-ABA 7: BACKUP COMPLETO E LIMPEZA DE REGISTROS ANTIGOS -->
+                <div id="subcad_backup_nuvem" class="subtab-cad-pane">
+                    <div class="cadastro-card-geral" style="width: 100%; max-width: 850px;">
+                        <div class="cadastro-header-tit">💾 Backup Mensal da Nuvem & Limpeza de Espaço</div>
+                        <div class="cadastro-corpo-campos">
+                            
+                            <!-- PARTE 1: BACKUP COMPLETO -->
+                            <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 14px; margin-bottom: 16px;">
+                                <div style="font-size: 13px; font-weight: bold; color: #1a252f; margin-bottom: 4px;">📦 Exportar Backup Completo (Todas as Tabelas)</div>
+                                <div style="font-size: 12px; color: #555; margin-bottom: 10px;">
+                                    Baixa um arquivo único (<b>.JSON</b>) com todas as tabelas do Supabase: <b>Lentes, Lojas, Fornecedores, Serviços, Relatórios, Malotes Recebidos e Talões Recebidos</b>.
+                                </div>
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                                    <button type="button" id="btnBackupCompletoNuvem" onclick="fazerBackupCompletoSupabase()" class="btn-submit" style="height: 34px; padding: 0 18px; font-size: 12px; background-color: #0056b3 !important;">
+                                        📥 Baixar Backup Completo Agora
+                                    </button>
+
+                                    <label for="inputRestaurarBackupJSON" id="lblRestaurarBackupJSON" style="height: 34px; padding: 0 18px; font-size: 12px; background-color: #28a745; color: white; border-radius: 6px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s;" onmouseover="this.style.backgroundColor='#218838'" onmouseout="this.style.backgroundColor='#28a745'">
+                                        📤 Restaurar Backup (.JSON)
+                                    </label>
+                                    <input type="file" id="inputRestaurarBackupJSON" accept=".json" style="display: none;" onchange="confirmarRestauracaoBackupJSON(this)">
+                                </div>
+
+                            <!-- PARTE 2: LIMPEZA DE REGISTROS ANTIGOS -->
+                            <div style="background: #fff5f5; border: 1px solid #f5c6cb; border-radius: 6px; padding: 14px;">
+                                <div style="font-size: 13px; font-weight: bold; color: #b71c1c; margin-bottom: 4px;">🧹 Limpeza de Registros Antigos (Liberar Espaço)</div>
+                                <div style="font-size: 12px; color: #555; margin-bottom: 10px;">
+                                    Recomendado fazer após baixar o backup mensal. Remove registros antigos da nuvem para manter o banco leve.
+                                </div>
+                                <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                                    <div style="display: flex; flex-direction: column; width: 220px;">
+                                        <label style="font-size: 11px; font-weight: bold; margin-bottom: 4px; color: #495057;">TABELA PARA LIMPAR</label>
+                                        <select id="limpeza_tabela_alvo" class="cadastro-input-clean" style="height: 33px; font-weight: bold;">
+                                            <option value="taloes_enviados">Talões Recebidos (taloes_enviados)</option>
+                                            <option value="malotes_enviados">Malotes Recebidos (malotes_enviados)</option>
+                                            <option value="relatorios">Relatórios (relatorios)</option>
+                                            <option value="TODAS_MOVIMENTACOES">Todas as 3 tabelas acima</option>
+                                        </select>
+                                    </div>
+
+                                    <div style="display: flex; flex-direction: column; width: 170px;">
+                                        <label style="font-size: 11px; font-weight: bold; margin-bottom: 4px; color: #495057;">APAGAR ANTERIORES A</label>
+                                        <select id="limpeza_dias_atras" class="cadastro-input-clean" style="height: 33px; font-weight: bold;">
+                                            <option value="30">Mais de 30 dias</option>
+                                            <option value="60">Mais de 60 dias</option>
+                                            <option value="90" selected>Mais de 90 dias</option>
+                                            <option value="180">Mais de 180 dias</option>
+                                        </select>
+                                    </div>
+
+                                    <button type="button" onclick="confirmarLimpezaRegistrosAntigos()" style="height: 33px; padding: 0 16px; font-size: 12px; background-color: #cc0000; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">
+                                        🗑️ Limpar Registros Antigos
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
 
 			</div>
          </div>
+		</div>
 
     </div> <!-- ESTA TAG FECHA A DIV ID="CADASTRO" CORRETAMENTE -->
 	
@@ -2190,26 +2323,32 @@
 					<span id="txt_diametro_oe" style="color: #0056b3; min-width: 34px; text-align: center;">-</span>
 					</div>
 
-                    <!-- LINHA 2: Diagrama Ângulos + Bloco Clipon embaixo (quase encostando na linha) -->
+                    <!-- LINHA 2: Diagrama Ângulos + Bloco Clipon + Diâmetro -->
                     <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 6px; margin-bottom: 0; align-items: end;">
                         <div style="display: flex; align-items: center; justify-content: center; height: 65px;">
                             <img src="formas/diagrama_angulos.png" style="max-width: 100%; max-height: 100%; object-fit: contain;" alt="Diagrama Ângulos">
                         </div>
-                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; height: auto; padding-bottom: 0px;">
-                            <img src="formas/clipon.svg" style="width: 42px; height: auto; object-fit: contain; display: block; margin-left: -100px;" alt="Armação Clipon">
-                            <div style="display: flex; align-items: center; gap: 8px; font-size: 9.5px; font-weight: bold; color: var(--talao-color); white-space: nowrap;">
+                        <div style="display: flex; align-items: center; justify-content: flex-start; gap: 14px; flex-wrap: wrap; height: auto; padding-bottom: 4px; padding-left: 8px;">
+                            <img src="formas/clipon.svg" style="width: 38px; height: auto; object-fit: contain; display: block;" alt="Armação Clipon">
+                            <div style="display: flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: bold; color: var(--talao-color); white-space: nowrap;">
                                 <span>Armação é Clipon?</span>
                                 <label class="checkbox-item" style="cursor: pointer; font-size: 9.5px;"><input type="radio" name="arm_clipon" id="arm_clipon_sim" value="sim"> Sim</label>
                                 <label class="checkbox-item" style="cursor: pointer; font-size: 9.5px;"><input type="radio" name="arm_clipon" id="arm_clipon_nao" value="nao"> Não</label>
                             </div>
+
                         </div>
                     </div>
+
 
                 </div>
 
                 <div class="shapes-container">
-                    <div class="shapes-title">Selecionar a forma aproximada da armação (apenas lentes surfaçadas).</div>
-                    <div class="shapes-grid">
+                    <div class="shapes-title">
+                        Selecionar a forma aproximada da armação (apenas lentes surfaçadas).
+                        <span id="btnAlternarFormasTalao" class="no-print" onclick="alternarGrupoFormasTalao()" style="color: #0056b3; text-decoration: underline; cursor: pointer; margin-left: 6px;">outras formas</span>
+                    </div>
+
+                    <div id="gridFormasPadrao" class="shapes-grid">
                         <div class="shape-item"><img src="formas/forma13.png" class="lens-shape"><input type="checkbox" id="f-1" name="f-1"><label for="f-1">13</label></div>
                         <div class="shape-item"><img src="formas/forma14.png" class="lens-shape"><input type="checkbox" id="f-2" name="f-2"><label for="f-2">14</label></div>
                         <div class="shape-item"><img src="formas/forma15.png" class="lens-shape"><input type="checkbox" id="f-3" name="f-3"><label for="f-3">15</label></div>
@@ -2219,6 +2358,15 @@
                         <div class="shape-item"><img src="formas/forma19.png" class="lens-shape"><input type="checkbox" id="f-7" name="f-7"><label for="f-7">19</label></div>
                         <div class="shape-item"><img src="formas/forma20.png" class="lens-shape"><input type="checkbox" id="f-8" name="f-8"><label for="f-8">20</label></div>
                         <div class="shape-item"><img src="formas/forma21.png" class="lens-shape"><input type="checkbox" id="f-9" name="f-9"><label for="f-9">21</label></div>
+                    </div>
+
+                    <div id="gridFormasHorus" class="shapes-grid" style="display: none;">
+                        <div class="shape-item"><img src="formas/modelo_horus_1.png" class="lens-shape"><input type="checkbox" id="fh-1" name="fh-1"><label for="fh-1">1</label></div>
+                        <div class="shape-item"><img src="formas/modelo_horus_2.png" class="lens-shape"><input type="checkbox" id="fh-2" name="fh-2"><label for="fh-2">2</label></div>
+                        <div class="shape-item"><img src="formas/modelo_horus_3.png" class="lens-shape"><input type="checkbox" id="fh-3" name="fh-3"><label for="fh-3">3</label></div>
+                        <div class="shape-item"><img src="formas/modelo_horus_4.png" class="lens-shape"><input type="checkbox" id="fh-4" name="fh-4"><label for="fh-4">4</label></div>
+                        <div class="shape-item"><img src="formas/modelo_horus_5.png" class="lens-shape"><input type="checkbox" id="fh-5" name="fh-5"><label for="fh-5">5</label></div>
+                        <div class="shape-item"><img src="formas/modelo_horus_6.png" class="lens-shape"><input type="checkbox" id="fh-6" name="fh-6"><label for="fh-6">6</label></div>
                     </div>
 
                     <div class="shapes-title" style="text-align: left; margin-bottom: 4px;">TIPO DE ARMAÇÃO:</div>
@@ -2233,7 +2381,36 @@
                         <div class="checkbox-item"><input type="checkbox" id="arm_seguranca" name="arm_seguranca"> Segurança</div>
                         <div class="checkbox-item"><input type="checkbox" id="arm_optyl" name="arm_optyl"> Optyl</div>
                     </div>
-                    <div class="field-box">Condições do Aro / Armação / Modelo / Cor / Marca / <input type="text" id="talao_modelo_armacao" name="talao_modelo_armacao"></div>
+                    <div class="top-grid" style="grid-template-columns: 1.2fr 1.1fr 1.1fr 0.9fr; margin-bottom: 0;">
+                        <div class="field-box">Referência do Aro:<input type="text" id="talao_ref_aro" name="talao_ref_aro"></div>
+
+                        <div class="field-box" style="position: relative;">
+                            Cor:
+                            <div style="display: flex; align-items: center; width: 100%;">
+                                <input type="text" id="talao_cor_aro" name="talao_cor_aro" autocomplete="off"
+                                    oninput="filtrarDropdownCorTalao(this.value)"
+                                    onkeydown="navegarDropdownCorTalao(event)"
+                                    style="flex: 1; padding-right: 16px;">
+                                <span class="no-print" onclick="alternarDropdownCorTalao(event)" style="cursor: pointer; font-size: 9px; color: #333; padding: 2px 4px; user-select: none;">▼</span>
+                            </div>
+                            <div id="dropdownCoresTalaoCustom" style="display: none; position: fixed; width: 165px; max-height: 190px; overflow-y: auto; background: #fff; border: 1px solid #ced4da; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 99999;"></div>
+                        </div>
+
+                        <div class="field-box">Grife:<input type="text" id="talao_grife_aro" name="talao_grife_aro"></div>
+
+                        <div class="field-box" style="position: relative;">
+                            Condições do Aro:
+                            <div style="display: flex; align-items: center; width: 100%;">
+                                <input type="text" id="talao_condicao_aro" name="talao_condicao_aro" autocomplete="off"
+                                    oninput="filtrarDropdownCondicaoTalao(this.value)"
+                                    onkeydown="navegarDropdownCondicaoTalao(event)"
+                                    style="flex: 1; padding-right: 16px;">
+                                <span class="no-print" onclick="alternarDropdownCondicaoTalao(event)" style="cursor: pointer; font-size: 9px; color: #333; padding: 2px 4px; user-select: none;">▼</span>
+                            </div>
+                            <div id="dropdownCondicaoTalaoCustom" style="display: none; position: fixed; width: 130px; max-height: 120px; overflow-y: auto; background: #fff; border: 1px solid #ced4da; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 99999;"></div>
+                        </div>
+
+                    </div>
                 </div>
                 <div class="field-box" style="margin-bottom: 4px;">Observações / Alteração de Modelo:<input type="text" id="observacoes_modelo" name="observacoes_modelo"></div>
                 <div class="shapes-title" style="text-align: left; margin-bottom: 2px;">INFORMAÇÕES DO USUÁRIO:</div>
@@ -2573,6 +2750,32 @@
         </div>
     </div>
 	
+	    <!-- MODAL DE SELEÇÃO DE TABELAS PARA RESTAURAÇÃO DE BACKUP -->
+    <div id="modalSelecionarTabelasBackup" class="modal-overlay" style="z-index: 999999;">
+        <div class="modal-box" style="max-width: 440px; padding: 22px 20px; border-top: 5px solid #28a745;">
+            <div class="modal-header" style="margin-bottom: 10px;">
+                <h3 style="margin: 0; font-size: 16px; color: #1a252f;">📤 Escolher Tabelas para Restaurar</h3>
+                <button type="button" class="modal-close" onclick="fecharModalSelecionarTabelasBackup()">&times;</button>
+            </div>
+            <p id="infoArquivoBackupRestore" style="font-size: 12px; color: #555; margin: 0 0 12px 0; line-height: 1.4;"></p>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #eee;">
+                <label style="font-size: 12px; font-weight: bold; color: #0056b3; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                    <input type="checkbox" id="chkMarcarTodasTabelasBackup" checked onchange="alternarTodasTabelasBackup(this.checked)" style="transform: scale(1.15); cursor: pointer;">
+                    Selecionar Todas as Tabelas
+                </label>
+            </div>
+
+            <div id="listaCheckboxesTabelasBackup" style="display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; margin-bottom: 16px; padding: 4px;"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" onclick="fecharModalSelecionarTabelasBackup()" style="background-color: #6c757d; color: white; padding: 8px 16px; font-size: 12px; border-radius: 5px;">Cancelar</button>
+                <button type="button" id="btnExecutarRestauracaoSelecionada" onclick="executarRestauracaoTabelasSelecionadas()" style="background-color: #28a745; color: white; padding: 8px 18px; font-size: 12px; border-radius: 5px;">✅ Restaurar Selecionadas</button>
+            </div>
+        </div>
+    </div>
+
+	
     <!-- BOTÃO VOLTAR AO TOPO -->
     <button type="button" id="btnVoltarTopo" onclick="voltarAoTopoPagina()" title="Voltar ao início da página">
         <svg width="26" height="26" viewBox="38 34 59 66" xmlns="http://w3.org">
@@ -2685,6 +2888,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 	
     function aplicarPermissoesUsuario(emailUsuario) {
         const ehLoja = (emailUsuario || "").toLowerCase().trim() === "lojas@oticalider.com";
+		const bannerBackup = document.getElementById("bannerAvisoBackupMensal");
+        if (bannerBackup) {
+            if (ehLoja) bannerBackup.style.display = "none";
+            else verificarLembreteBackupMensal();
+        }
+
         const abasRestritasLab = ["planilha", "relatorios", "cadastro", "malotes_recebidos", "talao_recebidos"];
 
         abasRestritasLab.forEach(tab => {
@@ -2702,14 +2911,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (menuLateral) {
             menuLateral.style.display = "flex"; // Mantém o cartão visível para ambos
             
-            // Esconde todos os botões do cartão para lojas, exceto o botão de Limpar Talão
-            menuLateral.querySelectorAll(".talao-acao-btn").forEach(botao => {
-                if (botao.id === "btnLimparTelaTalaoTopo") {
-                    botao.style.display = "flex";
-                } else {
-                    botao.style.display = ehLoja ? "none" : "flex";
-                }
-            });
+        // Libera Enviar Talão, Imprimir Talão e Limpar Talão para lojas
+        menuLateral.querySelectorAll(".talao-acao-btn").forEach(botao => {
+            const textoBotao = (botao.textContent || "").trim().toUpperCase();
+            if (
+                botao.id === "btnLimparTelaTalaoTopo" ||
+                textoBotao.includes("ENVIAR TALÃO") ||
+                textoBotao.includes("IMPRIMIR TALÃO")
+            ) {
+                botao.style.display = "flex";
+            } else {
+                botao.style.display = ehLoja ? "none" : "flex";
+            }
+        });
+
         }
 
         alternarAba("inicio");
@@ -3474,7 +3689,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                 if (document.getElementById("modalPesquisaTalao").style.display === "flex") return;
                 const dropOptica = document.getElementById("dropdownOpticasTalaoCustom");
                 if (dropOptica && dropOptica.style.display === "block") return;
-                const formFields = Array.from(document.querySelectorAll('.talao-container input[type="text"], .talao-container input[type="date"]'));
+                const dropCor = document.getElementById("dropdownCoresTalaoCustom");
+                if (dropCor && dropCor.style.display === "block") return;
+                const dropCondicao = document.getElementById("dropdownCondicaoTalaoCustom");
+                if (dropCondicao && dropCondicao.style.display === "block") return;
+                const formFields = Array.from(document.querySelectorAll('.talao-container input[type="text"], .talao-container input[type="date"], .talao-container select'));
                 const index = formFields.indexOf(e.target);
                 if (index > -1 && index < formFields.length - 1) {
                     e.preventDefault(); 
@@ -3482,6 +3701,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                 }
             }
         }
+
     });
 
 // ========================================================
@@ -5048,6 +5268,343 @@ async function gerarPDFouImprimir() {
         }
     });
 
+    // ========================================================
+    // DROPDOWN DE CORES DO ARO NO TALÃO (15 CORES PADRÃO)
+    // ========================================================
+    const listaCoresPadraoTalao = [
+        "AMARELA", "AZUL", "BEGE", "BRANCA", "CINZA",
+        "DOURADA", "LARANJA", "MARROM", "PRATA", "PRETA",
+        "ROSA", "ROXA", "TRANSPARENTE", "VERDE", "VERMELHA"
+    ];
+    var indiceCorTalaoAtivo = -1;
+
+    function posicionarDropdownCorTalao() {
+        const input = document.getElementById("talao_cor_aro");
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        if (!input || !box) return;
+
+        const rect = input.getBoundingClientRect();
+        const espacoAbaixo = window.innerHeight - rect.bottom - 10;
+        const espacoAcima = rect.top - 10;
+        const alturaDesejada = 190;
+
+        box.style.left = rect.left + "px";
+        box.style.width = Math.max(rect.width + 18, 165) + "px";
+
+        if (espacoAbaixo >= alturaDesejada || espacoAbaixo >= espacoAcima) {
+            box.style.maxHeight = Math.min(alturaDesejada, Math.max(espacoAbaixo, 90)) + "px";
+            box.style.top = (rect.bottom + 2) + "px";
+            box.style.bottom = "auto";
+        } else {
+            box.style.maxHeight = Math.min(alturaDesejada, Math.max(espacoAcima, 90)) + "px";
+            box.style.top = "auto";
+            box.style.bottom = (window.innerHeight - rect.top + 2) + "px";
+        }
+    }
+
+
+    function renderizarItensDropdownCor(filtroTexto = "") {
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        if (!box) return;
+
+        const termo = filtroTexto.toUpperCase().trim();
+        const cores = listaCoresPadraoTalao.filter(c => !termo || c.includes(termo));
+
+        box.innerHTML = "";
+        indiceCorTalaoAtivo = -1;
+
+        if (cores.length === 0) {
+            box.style.display = "none";
+            return;
+        }
+
+        cores.forEach((cor, idx) => {
+            const div = document.createElement("div");
+            div.className = "item-cor-talao";
+            div.innerText = cor;
+            div.style.cssText = "padding: 6px 10px; font-size: 12px; font-weight: bold; color: #222; cursor: pointer; border-bottom: 1px solid #f1f3f5; text-align: left;";
+            div.onmouseenter = () => destacarItemDropdownCor(idx);
+            div.onmousedown = (e) => {
+                e.preventDefault();
+                selecionarCorDropdownTalao(cor);
+            };
+            box.appendChild(div);
+        });
+    }
+
+    function abrirDropdownCorTalao() {
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        const input = document.getElementById("talao_cor_aro");
+        if (!box) return;
+        renderizarItensDropdownCor(input ? input.value : "");
+        if (box.children.length > 0) {
+            posicionarDropdownCorTalao();
+            box.style.display = "block";
+        }
+    }
+
+    function alternarDropdownCorTalao(e) {
+        if (e) e.stopPropagation();
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        const input = document.getElementById("talao_cor_aro");
+        if (!box) return;
+
+        if (box.style.display === "block") {
+            box.style.display = "none";
+        } else {
+            if (input) input.focus();
+            renderizarItensDropdownCor("");
+            posicionarDropdownCorTalao();
+            box.style.display = "block";
+        }
+    }
+
+    function filtrarDropdownCorTalao(valor) {
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        if (!box) return;
+        renderizarItensDropdownCor(valor);
+        if (box.children.length > 0) {
+            posicionarDropdownCorTalao();
+            box.style.display = "block";
+        }
+    }
+
+    function destacarItemDropdownCor(novoIndice) {
+        const itens = document.querySelectorAll("#dropdownCoresTalaoCustom .item-cor-talao");
+        if (itens.length === 0) return;
+
+        itens.forEach(el => {
+            el.style.backgroundColor = "#fff";
+            el.style.color = "#222";
+        });
+
+        indiceCorTalaoAtivo = Math.max(0, Math.min(novoIndice, itens.length - 1));
+        const ativo = itens[indiceCorTalaoAtivo];
+        if (ativo) {
+            ativo.style.backgroundColor = "#0056b3";
+            ativo.style.color = "#fff";
+            ativo.scrollIntoView({ block: "nearest" });
+        }
+    }
+
+    function selecionarCorDropdownTalao(cor) {
+        const input = document.getElementById("talao_cor_aro");
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        if (input) input.value = cor;
+        if (box) box.style.display = "none";
+        indiceCorTalaoAtivo = -1;
+        document.getElementById("talao_grife_aro")?.focus();
+    }
+
+    function navegarDropdownCorTalao(e) {
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        const itens = document.querySelectorAll("#dropdownCoresTalaoCustom .item-cor-talao");
+        const valorDigitado = (e.target?.value || "").trim().toUpperCase();
+
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (!box || box.style.display !== "block") abrirDropdownCorTalao();
+            destacarItemDropdownCor(indiceCorTalaoAtivo + 1);
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (box && box.style.display === "block") {
+                destacarItemDropdownCor(indiceCorTalaoAtivo - 1);
+            }
+        } else if (e.key === "Enter" || (e.key === "Tab" && !e.shiftKey)) {
+            if (box && box.style.display === "block") {
+                if (indiceCorTalaoAtivo >= 0 && itens[indiceCorTalaoAtivo]) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selecionarCorDropdownTalao(itens[indiceCorTalaoAtivo].innerText);
+                    return;
+                }
+                if (itens.length === 1) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selecionarCorDropdownTalao(itens[0].innerText);
+                    return;
+                }
+                const exata = listaCoresPadraoTalao.find(c => c === valorDigitado);
+                if (exata) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selecionarCorDropdownTalao(exata);
+                    return;
+                }
+                box.style.display = "none";
+            }
+        } else if (e.key === "Escape") {
+            if (box) box.style.display = "none";
+        }
+    }
+
+    document.addEventListener("click", function(e) {
+        const box = document.getElementById("dropdownCoresTalaoCustom");
+        const campo = document.getElementById("talao_cor_aro");
+        if (box && box.style.display === "block" && !box.contains(e.target) && e.target !== campo) {
+            box.style.display = "none";
+        }
+    });
+
+    // ========================================================
+    // DROPDOWN DE CONDIÇÕES DO ARO NO TALÃO (NOVO / USO)
+    // ========================================================
+    const listaCondicoesAroTalao = ["NOVO", "USO"];
+    var indiceCondicaoTalaoAtivo = -1;
+
+    function posicionarDropdownCondicaoTalao() {
+        const input = document.getElementById("talao_condicao_aro");
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        if (!input || !box) return;
+        const rect = input.getBoundingClientRect();
+        box.style.left = rect.left + "px";
+        box.style.top = (rect.bottom + 2) + "px";
+        box.style.width = Math.max(rect.width + 18, 120) + "px";
+    }
+
+    function renderizarItensDropdownCondicao(filtroTexto = "") {
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        if (!box) return;
+
+        const termo = filtroTexto.toUpperCase().trim();
+        const opcoes = listaCondicoesAroTalao.filter(c => !termo || c.includes(termo));
+
+        box.innerHTML = "";
+        indiceCondicaoTalaoAtivo = -1;
+
+        if (opcoes.length === 0) {
+            box.style.display = "none";
+            return;
+        }
+
+        opcoes.forEach((op, idx) => {
+            const div = document.createElement("div");
+            div.className = "item-condicao-talao";
+            div.innerText = op;
+            div.style.cssText = "padding: 6px 10px; font-size: 12px; font-weight: bold; color: #222; cursor: pointer; border-bottom: 1px solid #f1f3f5; text-align: left;";
+            div.onmouseenter = () => destacarItemDropdownCondicao(idx);
+            div.onmousedown = (e) => {
+                e.preventDefault();
+                selecionarCondicaoDropdownTalao(op);
+            };
+            box.appendChild(div);
+        });
+    }
+
+    function abrirDropdownCondicaoTalao() {
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        const input = document.getElementById("talao_condicao_aro");
+        if (!box) return;
+        renderizarItensDropdownCondicao(input ? input.value : "");
+        if (box.children.length > 0) {
+            posicionarDropdownCondicaoTalao();
+            box.style.display = "block";
+        }
+    }
+
+    function alternarDropdownCondicaoTalao(e) {
+        if (e) e.stopPropagation();
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        const input = document.getElementById("talao_condicao_aro");
+        if (!box) return;
+
+        if (box.style.display === "block") {
+            box.style.display = "none";
+        } else {
+            if (input) input.focus();
+            renderizarItensDropdownCondicao("");
+            posicionarDropdownCondicaoTalao();
+            box.style.display = "block";
+        }
+    }
+
+    function filtrarDropdownCondicaoTalao(valor) {
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        if (!box) return;
+        renderizarItensDropdownCondicao(valor);
+        if (box.children.length > 0) {
+            posicionarDropdownCondicaoTalao();
+            box.style.display = "block";
+        }
+    }
+
+    function destacarItemDropdownCondicao(novoIndice) {
+        const itens = document.querySelectorAll("#dropdownCondicaoTalaoCustom .item-condicao-talao");
+        if (itens.length === 0) return;
+
+        itens.forEach(el => {
+            el.style.backgroundColor = "#fff";
+            el.style.color = "#222";
+        });
+
+        indiceCondicaoTalaoAtivo = Math.max(0, Math.min(novoIndice, itens.length - 1));
+        const ativo = itens[indiceCondicaoTalaoAtivo];
+        if (ativo) {
+            ativo.style.backgroundColor = "#0056b3";
+            ativo.style.color = "#fff";
+        }
+    }
+
+    function selecionarCondicaoDropdownTalao(valor) {
+        const input = document.getElementById("talao_condicao_aro");
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        if (input) input.value = valor;
+        if (box) box.style.display = "none";
+        indiceCondicaoTalaoAtivo = -1;
+        document.getElementById("observacoes_modelo")?.focus();
+    }
+
+    function navegarDropdownCondicaoTalao(e) {
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        const itens = document.querySelectorAll("#dropdownCondicaoTalaoCustom .item-condicao-talao");
+        const valorDigitado = (e.target?.value || "").trim().toUpperCase();
+
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (!box || box.style.display !== "block") abrirDropdownCondicaoTalao();
+            destacarItemDropdownCondicao(indiceCondicaoTalaoAtivo + 1);
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (box && box.style.display === "block") {
+                destacarItemDropdownCondicao(indiceCondicaoTalaoAtivo - 1);
+            }
+        } else if (e.key === "Enter" || (e.key === "Tab" && !e.shiftKey)) {
+            if (box && box.style.display === "block") {
+                if (indiceCondicaoTalaoAtivo >= 0 && itens[indiceCondicaoTalaoAtivo]) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selecionarCondicaoDropdownTalao(itens[indiceCondicaoTalaoAtivo].innerText);
+                    return;
+                }
+                if (itens.length === 1) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selecionarCondicaoDropdownTalao(itens[0].innerText);
+                    return;
+                }
+                const exata = listaCondicoesAroTalao.find(c => c === valorDigitado);
+                if (exata) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selecionarCondicaoDropdownTalao(exata);
+                    return;
+                }
+                box.style.display = "none";
+            }
+        } else if (e.key === "Escape") {
+            if (box) box.style.display = "none";
+        }
+    }
+
+    document.addEventListener("click", function(e) {
+        const box = document.getElementById("dropdownCondicaoTalaoCustom");
+        const campo = document.getElementById("talao_condicao_aro");
+        if (box && box.style.display === "block" && !box.contains(e.target) && e.target !== campo) {
+            box.style.display = "none";
+        }
+    });
+
+
     function renderizarTabelaTalao(dados) {
         var tbody = document.getElementById("listaProdutosTalao");
         tbody.innerHTML = "";
@@ -5182,8 +5739,11 @@ async function gerarPDFouImprimir() {
 
         // Desmarca todos os checkboxes (serviços, formas e tipos de armação)
         document.querySelectorAll("#talao input[type='checkbox'], #talao input[type='radio']").forEach(chk => {
-        chk.checked = false;
-        });      
+            chk.checked = false;
+        });
+        const selCondicao = document.getElementById("talao_condicao_aro");
+        if (selCondicao) selCondicao.value = "";
+        
 
         // Restaura a data de hoje, a loja padrão e limpa o arquivo .VCA
         const campoData = document.getElementById("data-atual");
@@ -5215,6 +5775,32 @@ async function gerarPDFouImprimir() {
             });
         }
     });
+	
+    function alternarGrupoFormasTalao(forcarModo) {
+        const gridPadrao = document.getElementById("gridFormasPadrao");
+        const gridHorus = document.getElementById("gridFormasHorus");
+        const btnTexto = document.getElementById("btnAlternarFormasTalao");
+        if (!gridPadrao || !gridHorus || !btnTexto) return;
+
+        const mostrarHorus = forcarModo
+            ? (forcarModo === "horus")
+            : (gridHorus.style.display === "none");
+
+        if (mostrarHorus) {
+            gridPadrao.style.display = "none";
+            gridHorus.style.display = "flex";
+            btnTexto.innerText = "formas padrão";
+            gridPadrao.querySelectorAll("input[type='checkbox']").forEach(c => c.checked = false);
+        } else {
+            gridHorus.style.display = "none";
+            gridPadrao.style.display = "flex";
+            btnTexto.innerText = "outras formas";
+            gridHorus.querySelectorAll("input[type='checkbox']").forEach(c => c.checked = false);
+        }
+    }
+	
+	
+	
 
     function alternarJanelaAcoesTalao() {
         const card = document.getElementById("menuLateralTalao");
@@ -7795,9 +8381,10 @@ function limparBancoDadosCadastro() {
 
     function capturarEstadoCompletoTalao() {
         const camposTexto = {};
-        document.querySelectorAll("#talao input[type='text'], #talao input[type='date']").forEach(el => {
+        document.querySelectorAll("#talao input[type='text'], #talao input[type='date'], #talao select").forEach(el => {
             if (el.id) camposTexto[el.id] = el.value;
         });
+
         const checkboxes = {};
         document.querySelectorAll("#talao input[type='checkbox'], #talao input[type='radio']").forEach(chk => {
             if (chk.id) checkboxes[chk.id] = chk.checked;
@@ -7809,11 +8396,11 @@ function limparBancoDadosCadastro() {
         return {
             camposTexto,
             checkboxes,
+            grupoFormasAtivo: document.getElementById("gridFormasHorus")?.style.display !== "none" ? "horus" : "padrao",
             arquivoVCA: window.arquivoVCATalaoAtual || null,
             pacoteBraslab: pacote
         };
     }
-
 
     async function enviarTalao() {
         const osVal = (document.getElementById("talao_os_input")?.value || "").trim();
@@ -8020,7 +8607,7 @@ function limparBancoDadosCadastro() {
 
         const { camposTexto = {}, checkboxes = {}, pacoteBraslab = {} } = item.dados_json;
 
-        document.querySelectorAll("#talao input[type='text'], #talao input[type='date']").forEach(el => {
+        document.querySelectorAll("#talao input[type='text'], #talao input[type='date'], #talao select").forEach(el => {
             if (el.id) {
                 el.value = camposTexto[el.id] || "";
                 if (el.dataset) {
@@ -8029,6 +8616,10 @@ function limparBancoDadosCadastro() {
                 }
             }
         });
+
+		
+        const grupoSalvo = item.dados_json.grupoFormasAtivo || (Object.keys(checkboxes).some(k => k.startsWith("fh-") && checkboxes[k]) ? "horus" : "padrao");
+        if (typeof alternarGrupoFormasTalao === "function") alternarGrupoFormasTalao(grupoSalvo);
         document.querySelectorAll("#talao input[type='checkbox'], #talao input[type='radio']").forEach(chk => {
             if (chk.id) chk.checked = Boolean(checkboxes[chk.id]);
         });
@@ -8103,7 +8694,6 @@ function limparBancoDadosCadastro() {
 			}
         );
     }
-
 	
 	    function montarObjetoBraslabDoTalao() {
         const pegarVal = (id) => (document.getElementById(id)?.value || "").trim();
@@ -8113,7 +8703,8 @@ function limparBancoDadosCadastro() {
         document.querySelectorAll("#talao input[type='checkbox']:checked").forEach(chk => {
             const textoVizinho = (chk.parentElement?.innerText || chk.closest("td, div, label")?.innerText || "").trim();
             const num = parseInt(textoVizinho, 10);
-            if (num >= 13 && num <= 21) formaSelecionada = num;
+            if ((num >= 13 && num <= 21) || (num >= 1 && num <= 6)) formaSelecionada = num;
+
         });
 
         let tipoArmacaoBraslab = "";
@@ -8192,7 +8783,16 @@ function limparBancoDadosCadastro() {
             formaArmacao: formaSelecionada,
             tipoArmacao: tipoArmacaoBraslab,
             armacaoClipon: pegarChk("arm_clipon_sim") ? "sim" : (pegarChk("arm_clipon_nao") ? "nao" : ""),
-            modeloArmacaoTexto: pegarVal("talao_modelo_armacao"),
+            refAro: pegarVal("talao_ref_aro"),
+            corAro: pegarVal("talao_cor_aro"),
+            grifeAro: pegarVal("talao_grife_aro"),
+            condicaoAro: pegarVal("talao_condicao_aro"),
+            modeloArmacaoTexto: [
+                pegarVal("talao_ref_aro") ? `REF: ${pegarVal("talao_ref_aro")}` : "",
+                pegarVal("talao_cor_aro") ? `COR: ${pegarVal("talao_cor_aro")}` : "",
+                pegarVal("talao_grife_aro") ? `GRIFE: ${pegarVal("talao_grife_aro")}` : "",
+                pegarVal("talao_condicao_aro") ? `COND: ${pegarVal("talao_condicao_aro")}` : ""
+            ].filter(Boolean).join(" / "),
 
             observacoesModelo: pegarVal("observacoes_modelo"),
             od: {
@@ -8240,7 +8840,7 @@ function limparBancoDadosCadastro() {
         document.querySelectorAll("#talao input[type='checkbox']:checked").forEach(chk => {
             const textoVizinho = (chk.parentElement?.innerText || chk.closest("td, div, label")?.innerText || "").trim();
             const num = parseInt(textoVizinho, 10);
-            if (num >= 13 && num <= 21) formaSelecionada = num;
+            if ((num >= 13 && num <= 21) || (num >= 1 && num <= 6)) formaSelecionada = num;
         });
 
         // Descobre o tipo de armação marcado pelo texto vizinho
@@ -8323,7 +8923,17 @@ function limparBancoDadosCadastro() {
             arquivoVCA: window.arquivoVCATalaoAtual || null,
             tipoArmacao: tipoArmacaoBraslab,
             armacaoClipon: pegarChk("arm_clipon_sim") ? "sim" : (pegarChk("arm_clipon_nao") ? "nao" : ""),
-            modeloArmacaoTexto: pegarVal("talao_modelo_armacao"),
+            refAro: pegarVal("talao_ref_aro"),
+            corAro: pegarVal("talao_cor_aro"),
+            grifeAro: pegarVal("talao_grife_aro"),
+            condicaoAro: pegarVal("talao_condicao_aro"),
+            modeloArmacaoTexto: [
+                pegarVal("talao_ref_aro") ? `REF: ${pegarVal("talao_ref_aro")}` : "",
+                pegarVal("talao_cor_aro") ? `COR: ${pegarVal("talao_cor_aro")}` : "",
+                pegarVal("talao_grife_aro") ? `GRIFE: ${pegarVal("talao_grife_aro")}` : "",
+                pegarVal("talao_condicao_aro") ? `COND: ${pegarVal("talao_condicao_aro")}` : ""
+            ].filter(Boolean).join(" / "),
+
 
             observacoesModelo: pegarVal("observacoes_modelo"),
             od: {
@@ -8960,6 +9570,369 @@ function calcularDiametroMinimoLente() {
             el.addEventListener("change", calcularDiametroMinimoLente);
         }
     });
+	
+	    // ========================================================
+    // BACKUP COMPLETO E LIMPEZA DE REGISTROS ANTIGOS (SUPABASE)
+    // ========================================================
+    async function fazerBackupCompletoSupabase() {
+        if (!dbSupabase) {
+            abrirModalAvisoSistema("Sem Conexão", "Banco de dados desconectado.", "erro");
+            return;
+        }
+
+        const btn = document.getElementById("btnBackupCompletoNuvem");
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "⏳ Gerando Backup...";
+        }
+
+        try {
+            const tabelas = [
+                "lentes",
+                "lojas",
+                "fornecedores",
+                "servicos_adicionais",
+                "relatorios",
+                "malotes_enviados",
+                "taloes_enviados",
+				"configuracoes_sistema"
+            ];
+
+            const backupObj = {
+                sistema: "Sistema Ótica Líder",
+                data_backup: new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
+                tabelas: {}
+            };
+
+            let totalRegistros = 0;
+
+            for (const nomeTabela of tabelas) {
+                const { data, error } = await dbSupabase.from(nomeTabela).select("*");
+                if (error) {
+                    throw new Error(`Erro ao ler tabela '${nomeTabela}': ${error.message}`);
+                }
+                backupObj.tabelas[nomeTabela] = data || [];
+                totalRegistros += (data ? data.length : 0);
+            }
+
+            const jsonStr = JSON.stringify(backupObj, null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const dataHoje = obterDataBrasilia().split("-").reverse().join("-");
+
+            link.href = url;
+            link.download = `Backup_Otica_Lider_${dataHoje}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+			
+            const mesAtual = obterDataBrasilia().substring(0, 7);
+            localStorage.setItem("ultimoMesBackupOticaLider", mesAtual);
+            await dbSupabase.from("configuracoes_sistema").upsert([{ chave: "ultimo_mes_backup", valor: mesAtual }], { onConflict: "chave" });
+            await verificarLembreteBackupMensal();
+
+            abrirModalAvisoSistema(
+                "Backup Concluído!",
+                `Backup completo salvo no computador com sucesso (${totalRegistros} registros exportados de ${tabelas.length} tabelas).`,
+                "sucesso"
+            );
+        } catch (err) {
+            abrirModalAvisoSistema("Erro no Backup", err.message, "erro");
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "📥 Baixar Backup Completo Agora";
+            }
+        }
+    }
+
+    function confirmarLimpezaRegistrosAntigos() {
+        if (!dbSupabase) {
+            abrirModalAvisoSistema("Sem Conexão", "Banco de dados desconectado.", "erro");
+            return;
+        }
+
+        const tabelaAlvo = document.getElementById("limpeza_tabela_alvo").value;
+        const dias = parseInt(document.getElementById("limpeza_dias_atras").value, 10);
+
+        const dataLimite = new Date();
+        dataLimite.setDate(dataLimite.getDate() - dias);
+        const dataLimiteISO = dataLimite.toLocaleDateString("fr-CA", { timeZone: "America/Sao_Paulo" });
+        const dataLimiteBR = dataLimiteISO.split("-").reverse().join("/");
+
+        const nomesAmigaveis = {
+            "taloes_enviados": "Talões Recebidos",
+            "malotes_enviados": "Malotes Recebidos",
+            "relatorios": "Relatórios",
+            "TODAS_MOVIMENTACOES": "Talões, Malotes e Relatórios"
+        };
+
+        abrirModalConfirmacaoConferencia(
+            `Deseja apagar permanentemente todos os registros de "${nomesAmigaveis[tabelaAlvo]}" anteriores a ${dataLimiteBR} (${dias} dias atrás)?\n\nCertifique-se de ter baixado o backup antes!`,
+            async function() {
+                const listaTabelas = tabelaAlvo === "TODAS_MOVIMENTACOES"
+                    ? ["taloes_enviados", "malotes_enviados", "relatorios"]
+                    : [tabelaAlvo];
+
+                try {
+                    for (const tbl of listaTabelas) {
+                        const { error } = await dbSupabase
+                            .from(tbl)
+                            .delete()
+                            .lt("data", dataLimiteISO);
+
+                        if (error) {
+                            throw new Error(`Falha ao limpar '${tbl}': ${error.message}`);
+                        }
+                    }
+
+                    await carregarDadosDaNuvem();
+                    abrirModalAvisoSistema(
+                        "Limpeza Concluída!",
+                        `Registros anteriores a ${dataLimiteBR} foram removidos da nuvem com sucesso.`,
+                        "sucesso"
+                    );
+                } catch (err) {
+                    abrirModalAvisoSistema("Erro na Limpeza", err.message, "erro");
+                }
+            },
+            null,
+            "Limpar Registros Antigos",
+            "🧹",
+            "#cc0000"
+        );
+    }
+    // ========================================================
+    // LEMBRETE MENSAL E RESTAURAÇÃO SELETIVA DE TABELAS
+    // ========================================================
+    var dadosBackupPendenteRestore = null;
+
+    async function verificarLembreteBackupMensal() {
+        const banner = document.getElementById("bannerAvisoBackupMensal");
+        const spanMes = document.getElementById("mesAtualAvisoBackup");
+        if (!banner) return;
+
+        const dataHojeISO = obterDataBrasilia();
+        const mesAtual = dataHojeISO.substring(0, 7);
+        let ultimoBackupMes = localStorage.getItem("ultimoMesBackupOticaLider") || "";
+
+        if (dbSupabase) {
+            const { data } = await dbSupabase
+                .from("configuracoes_sistema")
+                .select("valor")
+                .eq("chave", "ultimo_mes_backup")
+                .maybeSingle();
+
+            if (data && data.valor) {
+                ultimoBackupMes = data.valor;
+                localStorage.setItem("ultimoMesBackupOticaLider", ultimoBackupMes);
+            }
+        }
+
+        if (ultimoBackupMes !== mesAtual) {
+            const [ano, mes] = mesAtual.split("-");
+            if (spanMes) spanMes.innerText = `${mes}/${ano}`;
+            banner.style.display = "block";
+        } else {
+            banner.style.display = "none";
+        }
+    }
+
+
+    function confirmarRestauracaoBackupJSON(input) {
+        const arquivo = input.files && input.files[0];
+        if (!arquivo) return;
+
+        if (!dbSupabase) {
+            abrirModalAvisoSistema("Sem Conexão", "Banco de dados desconectado.", "erro");
+            input.value = "";
+            return;
+        }
+
+        const leitor = new FileReader();
+        leitor.onload = function(e) {
+            try {
+                const conteudo = JSON.parse(e.target.result);
+                if (!conteudo || !conteudo.tabelas) {
+                    abrirModalAvisoSistema("Arquivo Inválido", "Este arquivo não é um backup válido do Sistema Ótica Líder.", "erro");
+                    input.value = "";
+                    return;
+                }
+
+                dadosBackupPendenteRestore = conteudo;
+
+                const nomesAmigaveis = {
+                    fornecedores: "Fornecedores",
+                    lojas: "Filiais / Lojas",
+                    lentes: "Lentes / Cód. WEB",
+                    servicos_adicionais: "Tratamentos, Coloração e Serviços",
+                    relatorios: "Relatórios de Produção",
+                    malotes_enviados: "Malotes Recebidos",
+                    taloes_enviados: "Talões Recebidos",
+                    configuracoes_sistema: "Configurações do Sistema"
+                };
+
+                const ordemTabelas = [
+                    "fornecedores",
+                    "lojas",
+                    "lentes",
+                    "servicos_adicionais",
+                    "relatorios",
+                    "malotes_enviados",
+                    "taloes_enviados",
+                    "configuracoes_sistema"
+                ];
+
+                const container = document.getElementById("listaCheckboxesTabelasBackup");
+                const infoEl = document.getElementById("infoArquivoBackupRestore");
+                const chkTodos = document.getElementById("chkMarcarTodasTabelasBackup");
+
+                if (infoEl) infoEl.innerText = `Backup gerado em: ${conteudo.data_backup || "Data desconhecida"}. Marque abaixo quais tabelas deseja restaurar:`;
+                if (chkTodos) chkTodos.checked = true;
+                container.innerHTML = "";
+
+                ordemTabelas.forEach(tbl => {
+                    const lista = conteudo.tabelas[tbl];
+                    if (!Array.isArray(lista)) return;
+
+                    const label = document.createElement("label");
+                    label.style.cssText = "display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; padding: 8px 10px; border-radius: 5px; border: 1px solid #dee2e6; cursor: pointer; font-size: 12.5px;";
+                    label.innerHTML = `
+                        <span style="display: flex; align-items: center; gap: 8px; font-weight: bold; color: #333;">
+                            <input type="checkbox" class="chk-tabela-restore" value="${tbl}" ${lista.length > 0 ? "checked" : "disabled"} style="transform: scale(1.15); cursor: pointer;">
+                            ${nomesAmigaveis[tbl] || tbl}
+                        </span>
+                        <span style="font-size: 11px; color: #666; font-weight: bold;">${lista.length} reg.</span>
+                    `;
+                    container.appendChild(label);
+                });
+
+                document.getElementById("modalSelecionarTabelasBackup").style.display = "flex";
+            } catch (err) {
+                abrirModalAvisoSistema("Erro de Leitura", "Não foi possível ler o arquivo JSON: " + err.message, "erro");
+            } finally {
+                input.value = "";
+            }
+        };
+        leitor.readAsText(arquivo, "UTF-8");
+    }
+
+    function alternarTodasTabelasBackup(marcar) {
+        document.querySelectorAll(".chk-tabela-restore:not(:disabled)").forEach(chk => {
+            chk.checked = marcar;
+        });
+    }
+
+    function fecharModalSelecionarTabelasBackup() {
+        const modal = document.getElementById("modalSelecionarTabelasBackup");
+        if (modal) modal.style.display = "none";
+        dadosBackupPendenteRestore = null;
+    }
+
+    async function executarRestauracaoTabelasSelecionadas() {
+        if (!dadosBackupPendenteRestore || !dbSupabase) return;
+
+        const selecionadas = Array.from(document.querySelectorAll(".chk-tabela-restore:checked")).map(c => c.value);
+        if (selecionadas.length === 0) {
+            abrirModalAvisoSistema("Nenhuma Tabela", "Selecione pelo menos uma tabela para restaurar!", "aviso");
+            return;
+        }
+
+        const btn = document.getElementById("btnExecutarRestauracaoSelecionada");
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "⏳ Restaurando...";
+        }
+
+        try {
+            let totalRestaurados = 0;
+
+            for (const nomeTabela of selecionadas) {
+                const registros = dadosBackupPendenteRestore.tabelas[nomeTabela];
+                if (!Array.isArray(registros) || registros.length === 0) continue;
+
+                for (let i = 0; i < registros.length; i += 500) {
+                    const lote = registros.slice(i, i + 500);
+                    const { error } = await dbSupabase
+                        .from(nomeTabela)
+                        .upsert(lote, { onConflict: "id" });
+
+                    if (error) {
+                        throw new Error(`Erro ao restaurar '${nomeTabela}': ${error.message}`);
+                    }
+                }
+                totalRestaurados += registros.length;
+            }
+
+            fecharModalSelecionarTabelasBackup();
+            await carregarDadosDaNuvem();
+            abrirModalAvisoSistema(
+                "Restauração Concluída!",
+                `${totalRestaurados} registros restaurados nas ${selecionadas.length} tabela(s) selecionada(s)!`,
+                "sucesso"
+            );
+        } catch (err) {
+            abrirModalAvisoSistema("Erro na Restauração", err.message, "erro");
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "✅ Restaurar Selecionadas";
+            }
+        }
+    }
+	
+    // ========================================================
+    // SELEÇÃO AUTOMÁTICA EM AZUL E FECHAMENTO NO TAB / SHIFT+TAB
+    // ========================================================
+    document.addEventListener("focusin", function(e) {
+        const el = e.target;
+        if (el && el.closest("#talao") && el.tagName === "INPUT" && el.type === "text") {
+            if (el.value.trim() !== "") {
+                setTimeout(() => el.select(), 0);
+            }
+        }
+    });
+
+    document.addEventListener("focusout", function(e) {
+        const el = e.target;
+        if (!el) return;
+        if (el.id === "talao_cor_aro") {
+            const box = document.getElementById("dropdownCoresTalaoCustom");
+            if (box) box.style.display = "none";
+        } else if (el.id === "talao_condicao_aro") {
+            const box = document.getElementById("dropdownCondicaoTalaoCustom");
+            if (box) box.style.display = "none";
+        }
+    });
+	
+	// ========================================================
+    // TRAVAR ROLAGEM DA PÁGINA QUANDO DROPDOWN ESTIVER ABERTO
+    // ========================================================
+    window.addEventListener("wheel", function(e) {
+        const dropCor = document.getElementById("dropdownCoresTalaoCustom");
+        const dropCond = document.getElementById("dropdownCondicaoTalaoCustom");
+        const dropOptica = document.getElementById("dropdownOpticasTalaoCustom");
+
+        const aberto = [dropCor, dropCond, dropOptica].find(el => el && el.style.display === "block");
+        if (!aberto) return;
+
+        // Se o mouse NÃO estiver dentro da lista suspensa, bloqueia a rolagem da página
+        if (!aberto.contains(e.target)) {
+            e.preventDefault();
+            return;
+        }
+
+        // Se o mouse ESTIVER dentro da lista, impede que o scroll vaze para a página ao chegar no topo ou no fim
+        const noTopo = aberto.scrollTop === 0 && e.deltaY < 0;
+        const noFundo = Math.ceil(aberto.scrollTop + aberto.clientHeight) >= aberto.scrollHeight && e.deltaY > 0;
+        if (noTopo || noFundo || aberto.scrollHeight <= aberto.clientHeight) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+
+
 
     // ========================================================
     // CONTROLE DO BOTÃO VOLTAR AO TOPO AO ROLAR A PÁGINA
