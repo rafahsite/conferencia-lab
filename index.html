@@ -706,7 +706,7 @@
             flex-direction: column;
             gap: 8px;
             position: fixed;
-            left: 200px;
+            left: 160px;
             top: 150px;
             z-index: 9500;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1353,18 +1353,25 @@
 		  
         <!-- BARRA DE BOLINHAS DE ACESSO RÁPIDO (PORTAIS WEB) -->
         <div class="atalhos-externos-bar" data-restrito-lab="true">
-            <a href="https://web.braslaboptical.com.br/auth/login?acesso=braslab-prod&sistema=otica" target="_blank" rel="noopener noreferrer" class="atalho-bolinha-item" title="Abrir Portal Braslab">
+            <a href="https://braslaboptical.com.br" target="_blank" rel="noopener noreferrer" class="atalho-bolinha-item" title="Abrir Portal Braslab">
                 <div class="atalho-bolinha-circulo">
                     <img src="formas/icone_braslab.png" alt="Braslab">
                 </div>
                 <span>Braslab</span>
             </a>
-			<a href="https://webpedidos.grupoacert.com.br/auth/login?acesso=faboptical&sistema=otica" target="_blank" rel="noopener noreferrer" class="atalho-bolinha-item" title="Abrir Portal Braslab">
+			<a href="https://grupoacert.com.br" target="_blank" rel="noopener noreferrer" class="atalho-bolinha-item" title="Abrir Portal Horus">
                 <div class="atalho-bolinha-circulo">
-                    <img src="formas/icone_horus.png" alt="Braslab">
+                    <img src="formas/icone_horus.png" alt="Horus">
                 </div>
                 <span>Horus</span>
             </a>
+            <a href="javascript:void(0)" onclick="copiarBookmarkletCelular()" class="atalho-bolinha-item" title="Copiar código do favorito para o celular">
+                <div class="atalho-bolinha-circulo">
+                    <span style="font-size: 18px;">⭐</span>
+                </div>
+                <span>Atalho Celular</span>
+            </a>       
+
 
             <!-- Exemplo para adicionar futuros portais (basta duplicar o bloco <a>):
             <a href="https://LINK_DO_SITE" target="_blank" rel="noopener noreferrer" class="atalho-bolinha-item" title="Abrir Portal">
@@ -3241,56 +3248,60 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         setTimeout(() => filtro.focus(), 100);
     }
 
-    function renderizarListaServicosNoModalTalao(dados) {
-        const tbody = document.getElementById("listaProdutosTalao");
-        tbody.innerHTML = "";
+function renderizarListaServicosNoModalTalao(dados) {
+    const tbody = document.getElementById("listaProdutosTalao");
+    tbody.innerHTML = "";
 
-        const ehMulti = (tipoServicoModalTalaoAtual === "montagem" || tipoServicoModalTalaoAtual === "coloracao");
-        const cols = ehMulti ? 3 : 2;
+    const ehMulti = (tipoServicoModalTalaoAtual === "montagem" || tipoServicoModalTalaoAtual === "coloracao");
+    const cols = ehMulti ? 3 : 2;
 
-        if (!dados || dados.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="${cols}" class="no-data-talao">Nenhum item encontrado.</td></tr>`;
-            return;
-        }
-
-        const idCampoAlvo = tipoServicoModalTalaoAtual === "coloracao" ? "talao_coloracao" : "talao_outros";
-        const campoAlvo = document.getElementById(idCampoAlvo);
-        const codigosJaSelecionados = ehMulti && campoAlvo?.dataset?.codigosServicos
-            ? campoAlvo.dataset.codigosServicos.split(",").map(c => c.trim()).filter(Boolean)
-            : [];
-
-        const dadosOrdenados = [...dados].sort((a, b) => (a.descricao || "").localeCompare(b.descricao || "", 'pt-BR', { sensitivity: 'base' }));
-        dadosOrdenados.forEach(item => {
-            const tr = document.createElement("tr");
-
-            if (ehMulti) {
-                const marcado = codigosJaSelecionados.includes(item.codigo);
-                tr.innerHTML = `
-                    <td style="text-align: center;"><input type="checkbox" class="chk-multi-servico-talao" value="${item.codigo}" data-desc="${item.descricao}" ${marcado ? "checked" : ""} style="transform: scale(1.15); cursor: pointer;"></td>
-                    <td style="padding-left:10px;">${item.codigo}</td>
-                    <td style="padding-left:10px;">${item.descricao}</td>
-                `;
-                tr.onclick = function(e) {
-                    if (e.target.tagName !== "INPUT") {
-                        const chk = tr.querySelector("input[type='checkbox']");
-                        if (chk) chk.checked = !chk.checked;
-                    }
-                };
-            } else {
-                tr.innerHTML = `<td style="padding-left:10px;">${item.codigo}</td><td style="padding-left:10px;">${item.descricao}</td>`;
-                tr.onclick = function() {
-                    const campo = document.getElementById("talao_antireflexo");
-                    if (campo) {
-                        campo.value = item.descricao;
-                        campo.dataset.codigoServico = item.codigo;
-                    }
-                    restaurarCabecalhoModalLentesTalao();
-                    fecharModalTalao();
-                };
-            }
-            tbody.appendChild(tr);
-        });
+    if (!dados || dados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="no-data-talao">Nenhum item encontrado.</td></tr>`;
+        return;
     }
+
+    const idCampoAlvo = tipoServicoModalTalaoAtual === "coloracao" ? "talao_coloracao" : "talao_outros";
+    const campoAlvo = document.getElementById(idCampoAlvo);
+    const codigosJaSelecionados = ehMulti && campoAlvo?.dataset?.codigosServicos
+        ? campoAlvo.dataset.codigosServicos.split(",").map(c => c.trim()).filter(Boolean)
+        : [];
+
+    const dadosOrdenados = [...dados].sort((a, b) => (a.descricao || "").localeCompare(b.descricao || "", 'pt-BR', { sensitivity: 'base' }));
+    dadosOrdenados.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.dataset.codigoServico = item.codigo;
+        tr.dataset.descricaoServico = item.descricao;
+
+        if (ehMulti) {
+            const marcado = codigosJaSelecionados.includes(item.codigo);
+            tr.innerHTML = `
+                <td style="text-align: center;"><input type="checkbox" class="chk-multi-servico-talao" value="${item.codigo}" data-desc="${item.descricao}" ${marcado ? "checked" : ""} style="transform: scale(1.15); cursor: pointer;"></td>
+                <td style="padding-left:10px;">${item.codigo}</td>
+                <td style="padding-left:10px;">${item.descricao}</td>
+            `;
+            tr.onclick = function(e) {
+                if (e.target.tagName !== "INPUT") {
+                    const chk = tr.querySelector("input[type='checkbox']");
+                    if (chk) chk.checked = !chk.checked;
+                }
+            };
+        } else {
+            tr.innerHTML = `<td style="padding-left:10px;">${item.codigo}</td><td style="padding-left:10px;">${item.descricao}</td>`;
+            tr.onclick = function() {
+                const campo = document.getElementById("talao_antireflexo");
+                if (campo) {
+                    campo.value = item.descricao;
+                    campo.dataset.codigoServico = item.codigo;
+                }
+                restaurarCabecalhoModalLentesTalao();
+                fecharModalTalao();
+            };
+        }
+        tbody.appendChild(tr);
+    });
+    indiceSelecionadoTalao = -1;
+}
+
 
     function confirmarMultiServicosTalao() {
         const marcados = Array.from(document.querySelectorAll(".chk-multi-servico-talao:checked"));
@@ -4457,13 +4468,16 @@ if (document.getElementById("arquivoCSV")) {
         }
     }
 
-    function abrirModalTalao() {
+	function abrirModalTalao() {
+		tipoServicoModalTalaoAtual = "lente";
 		restaurarCabecalhoModalLentesTalao();
-        document.getElementById("modalPesquisaTalao").style.display = "flex"; setTimeout(resetarRolagemModalTalao, 10);
-        document.getElementById("filtroModalTalao").value = ""; 
-        renderizarTabelaTalao(bancoDadosProdutos);
-        setTimeout(function() { document.getElementById("filtroModalTalao").focus(); }, 100);
-    }
+		document.getElementById("modalPesquisaTalao").style.display = "flex"; 
+		setTimeout(resetarRolagemModalTalao, 10);
+		document.getElementById("filtroModalTalao").value = ""; 
+		renderizarTabelaTalao(bancoDadosProdutos);
+		setTimeout(function() { document.getElementById("filtroModalTalao").focus(); }, 100);
+	}
+
 
 
 	
@@ -5669,25 +5683,42 @@ async function gerarPDFouImprimir() {
     }
 
     // Navegação por setas dentro da Lupa do Talão
-    document.getElementById("filtroModalTalao").addEventListener("keydown", function(e) {
-        var tbody = document.getElementById("listaProdutosTalao");
-        var linhas = tbody.getElementsByTagName("tr");
-        if (linhas.length === 0 || linhas[0].querySelector('.no-data-talao')) return;
+	document.getElementById("filtroModalTalao").addEventListener("keydown", function(e) {
+    var tbody = document.getElementById("listaProdutosTalao");
+    var linhas = tbody.getElementsByTagName("tr");
+    if (linhas.length === 0 || linhas[0].querySelector('.no-data-talao')) return;
 
-        if (e.key === "ArrowDown") {
-            e.preventDefault();
-            if (indiceSelecionadoTalao < linhas.length - 1) { indiceSelecionadoTalao++; atualizarVisualLinhaSelecionada(linhas); }
-        } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            if (indiceSelecionadoTalao > 0) { indiceSelecionadoTalao--; atualizarVisualLinhaSelecionada(linhas); }
-        } else if (e.key === "Enter") {
-            e.preventDefault();
-            if (indiceSelecionadoTalao >= 0 && indiceSelecionadoTalao < linhas.length) {
-                var l = linhas[indiceSelecionadoTalao];
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (indiceSelecionadoTalao < linhas.length - 1) { indiceSelecionadoTalao++; atualizarVisualLinhaSelecionada(linhas); }
+    } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (indiceSelecionadoTalao > 0) { indiceSelecionadoTalao--; atualizarVisualLinhaSelecionada(linhas); }
+    } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (indiceSelecionadoTalao >= 0 && indiceSelecionadoTalao < linhas.length) {
+            var l = linhas[indiceSelecionadoTalao];
+
+            if (tipoServicoModalTalaoAtual === "tratamento") {
+                const campo = document.getElementById("talao_antireflexo");
+                if (campo) {
+                    campo.value = l.dataset.descricaoServico || "";
+                    campo.dataset.codigoServico = l.dataset.codigoServico || "";
+                }
+                restaurarCabecalhoModalLentesTalao();
+                fecharModalTalao();
+                document.getElementById("talao_base")?.focus();
+            } else if (tipoServicoModalTalaoAtual === "coloracao" || tipoServicoModalTalaoAtual === "montagem") {
+                const chk = l.querySelector("input[type='checkbox']");
+                if (chk) chk.checked = !chk.checked;
+                confirmarMultiServicosTalao();
+            } else {
                 selecionarLenteEspecifica(l.dataset.descricaoLente, l.dataset.codigoLente, l.dataset.codWebLente);
             }
         }
-    });
+    }
+});
+
 
     function atualizarVisualLinhaSelecionada(linhas) {
         // CORRIGIDO: alterado de "lines.length" para "linhas.length"
@@ -9932,6 +9963,23 @@ function calcularDiametroMinimoLente() {
         }
     }, { passive: false });
 
+function copiarBookmarkletCelular() {
+    const urlBase = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+    const codigoCurto = `javascript:(function(){var s=document.createElement('script');s.src='${urlBase}colar_talao.js?t='+Date.now();document.body.appendChild(s);})();`;
+
+    const aux = document.createElement("textarea");
+    aux.value = codigoCurto;
+    document.body.appendChild(aux);
+    aux.select();
+    document.execCommand("copy");
+    document.body.removeChild(aux);
+
+    abrirModalAvisoSistema(
+        "Atalho Curto Copiado!",
+        "Código curto copiado! Cole no campo URL do seu favorito no celular.",
+        "sucesso"
+    );
+}
 
 
     // ========================================================
