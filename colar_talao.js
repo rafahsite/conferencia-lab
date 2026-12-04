@@ -203,35 +203,48 @@
                 const cods = Array.isArray(lista) ? lista.filter(Boolean) : (lista ? [lista] : []);
                 if (cods.length === 0) return;
 
-                const buscarCardAba = () => {
-                    let s = null;
-                    if (aba.includes("TRATAMENTO")) { const r = document.querySelector("rect.b3237caa-e4c2-48b7-b586-a500ad7c1440"); if (r) s = r.closest("svg"); }
-                    else if (aba.includes("COLORAÇÃO")) { const p = document.querySelector("path.a2d83eae-812f-4330-8010-4f3a205c3946"); if (p) s = p.closest("svg"); }
-                    else if (aba.includes("OUTROS")) { const p = document.querySelector("path.b72f2b9a-5a71-4e08-abbe-1a9fb681dbff"); if (p) s = p.closest("svg"); }
-                    if (!s) {
-                        const tx = Array.from(document.querySelectorAll("div,span,p,a,label,button")).find(e => e.children.length === 0 && (e.textContent || "").trim().toUpperCase().includes(aba));
-                        if (tx) s = tx.parentElement?.querySelector("svg") || tx.parentElement?.parentElement?.querySelector("svg") || tx;
-                    }
-                    return s;
+                const mapaTipo = aba.includes("TRATAMENTO") ? "T" : (aba.includes("COLORAÇÃO") ? "C" : "O");
+
+                const acharIconeAba = () => {
+                    // 1. Busca pelo onclick da Braslab (funciona mesmo fora da tela no carrossel)
+                    const porOnclick = Array.from(document.querySelectorAll(`[onclick*="buscarServicos('${mapaTipo}'"], [onclick*='buscarServicos("${mapaTipo}"']`))
+                        .find(e => !e.closest(".cloned"));
+                    if (porOnclick) return porOnclick;
+
+                    // 2. Busca pelas classes SVG originais
+                    if (aba.includes("TRATAMENTO")) { const r = document.querySelector("rect.b3237caa-e4c2-48b7-b586-a500ad7c1440"); if (r) return r.closest("[onclick]") || r.closest("svg"); }
+                    if (aba.includes("COLORAÇÃO")) { const p = document.querySelector("path.a2d83eae-812f-4330-8010-4f3a205c3946"); if (p) return p.closest("[onclick]") || p.closest("svg"); }
+                    if (aba.includes("OUTROS")) { const p = document.querySelector("path.b72f2b9a-5a71-4e08-abbe-1a9fb681dbff"); if (p) return p.closest("[onclick]") || p.closest("svg"); }
+
+                    // 3. Busca pelo texto da aba
+                    const tx = Array.from(document.querySelectorAll("div,span,p,a,label,button")).find(e => e.children.length === 0 && (e.textContent || "").trim().toUpperCase().includes(aba));
+                    return tx ? (tx.closest("[onclick]") || tx.parentElement?.querySelector("svg") || tx.parentElement?.parentElement?.querySelector("svg") || tx) : null;
                 };
 
-                let svg = buscarCardAba();
-                if (svg && svg.getBoundingClientRect().width === 0) {
-                    const dots = Array.from(document.querySelectorAll(".owl-dot, .slick-dots button, .carousel-indicators li, [class*='dot']"));
-                    for (const d of dots) {
-                        d.click();
-                        await esperar(250);
-                        svg = buscarCardAba();
-                        if (svg && svg.getBoundingClientRect().width > 0) break;
+                let alvoAba = acharIconeAba();
+
+                // Se estiver oculto no carrossel mobile, percorre todas as bolinhas de paginação (• •)
+                if (!alvoAba || alvoAba.getBoundingClientRect().width === 0) {
+                    const bolinhas = Array.from(document.querySelectorAll(".owl-dot, .slick-dots li, .slick-dots button, .swiper-pagination-bullet, [class*='dot'], [class*='bullet']")).filter(b => b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().width < 35);
+                    for (const b of bolinhas) {
+                        b.click();
+                        await esperar(300);
+                        alvoAba = acharIconeAba();
+                        if (alvoAba && alvoAba.getBoundingClientRect().width > 0) break;
                     }
                 }
-                if (!svg) return;
 
-                svg.scrollIntoView({ block: "center" });
-                await esperar(150);
-                const rA = svg.getBoundingClientRect();
-                svg.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rA.left + rA.width / 2, clientY: rA.top + rA.height / 2 }));
-                if (typeof svg.click === "function") svg.click();
+                if (!alvoAba) return;
+
+                if (typeof alvoAba.click === "function") alvoAba.click();
+                const rA = alvoAba.getBoundingClientRect();
+                alvoAba.dispatchEvent(new MouseEvent("click", {
+                    bubbles: true,
+                    cancelable: true,
+                    view: window,
+                    clientX: rA.left + rA.width / 2,
+                    clientY: rA.top + rA.height / 2
+                }));
 
                 for (const cS of cods) {
                     let ln = null;
@@ -248,10 +261,10 @@
                         ln.scrollIntoView({ block: "center" });
                         await esperar(100);
                         const cel = ln.querySelector("td[id$='_Products']") || ln.lastElementChild;
-                        const sM = cel?.querySelector("svg") || cel;
+                        const sM = cel?.querySelector("svg, [onclick], a, button") || cel;
                         if (sM) {
                             const rM = sM.getBoundingClientRect();
-                            sM.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rM.left + rM.width / 2, clientY: rM.top + rM.height / 2 }));
+                            sM.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: rM.left + rM.width / 2, clientY: rM.top + rM.height / 2 }));
                             if (typeof sM.click === "function") sM.click();
                             await esperar(400);
                         }
@@ -259,6 +272,13 @@
                 }
 
                 await esperar(150);
+                const btnFechar = document.querySelector("#close_servicos, a.CloseModal, .CloseModal");
+                if (btnFechar && btnFechar.getBoundingClientRect().width > 0) {
+                    btnFechar.click();
+                    await esperar(200);
+                    return;
+                }
+
                 const tit = Array.from(document.querySelectorAll("h1,h2,h3,h4,span,p,div")).find(e => e.children.length === 0 && e.getBoundingClientRect().width > 0 && (e.textContent || "").trim().toUpperCase().includes("SERVIÇOS /"));
                 if (tit) {
                     const rT = tit.getBoundingClientRect();
@@ -273,10 +293,11 @@
                         const rX = cX[0].getBoundingClientRect();
                         cX[0].dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rX.left + rX.width / 2, clientY: rX.top + rX.height / 2 }));
                         if (typeof cX[0].click === "function") cX[0].click();
-                        await esperar(150);
+                        await esperar(200);
                     }
                 }
             };
+
 
             if (dados.codTratamento) await selBraslab("TRATAMENTO", [dados.codTratamento]);
             const lCorB = (dados.codigosColoracao && dados.codigosColoracao.length > 0) ? dados.codigosColoracao : (dados.codColoracao ? [dados.codColoracao] : []);
