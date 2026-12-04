@@ -15,6 +15,23 @@
 
         const ehHorus = location.hostname.toLowerCase().includes("grupoacert") || location.hostname.toLowerCase().includes("horus");
         const esperar = (ms) => new Promise(r => setTimeout(r, ms));
+
+        const abrirAbaMobile = async (nomeAba) => {
+            const alvo = nomeAba.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const abas = Array.from(document.querySelectorAll("a, button, li, span, div")).filter(el => {
+                if (el.children.length > 0) return false;
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0 || r.top > 350) return false;
+                const txt = (el.textContent || "").trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                return txt === alvo;
+            });
+            if (abas.length > 0) {
+                const elAba = abas[0].closest("a, button, li") || abas[0];
+                elAba.click();
+                await esperar(250);
+            }
+        };
+
         const preencher = (id, val, disp = true) => {
             const el = document.getElementById(id);
             if (!el || !val) return;
@@ -27,8 +44,11 @@
             el.dispatchEvent(new Event("blur", { bubbles: true }));
         };
 
+        await abrirAbaMobile("Pedido");
         preencher("autorizou", dados.solicitante);
         preencher("oc", dados.os);
+
+        await abrirAbaMobile("Receita");
         preencher("longeEsfericoOD", dados.od.esf);
         preencher("longeCilindricoOD", dados.od.cil);
         preencher("longeEixoOD", dados.od.eixo);
@@ -54,10 +74,10 @@
             }
         }
 
-        const btnInc = document.querySelector("a.BtnEnviarArquivo") || Array.from(document.querySelectorAll("a")).find(e => e.textContent.trim().toUpperCase().includes("INCLUIR/ATUALIZAR PRODUTO"));
+        const btnInc = document.querySelector("a.BtnEnviarArquivo") || Array.from(document.querySelectorAll("a, button")).find(e => e.textContent.trim().toUpperCase().includes("INCLUIR/ATUALIZAR PRODUTO"));
         if (btnInc) {
             btnInc.click();
-            await esperar(ehHorus ? 500 : 350);
+            await esperar(ehHorus ? 650 : 500);
         }
         if (dados.base) {
             const pBase = String(dados.base).split("-").map(b => parseFloat(b.replace(",", ".").trim())).filter(n => !isNaN(n) && n > 0);
@@ -107,6 +127,8 @@
             }
         }
 
+        await abrirAbaMobile("Armação");
+
         if (dados.arquivoVCA && dados.arquivoVCA.conteudo) {
             const inps = Array.from(document.querySelectorAll('input[type="file"]'));
             const inpVCA = inps.find(i => (i.id && i.id.toLowerCase().includes("leitura")) || (i.name && i.name.toLowerCase().includes("leitura")) || (i.accept && (i.accept.includes("vca") || i.accept.includes("oma")))) || inps[0];
@@ -116,6 +138,7 @@
                 dt.items.add(arq);
                 inpVCA.files = dt.files;
                 inpVCA.dispatchEvent(new Event("change", { bubbles: true }));
+                await esperar(400);
             }
         } else if (dados.formaArmacao) {
             const nMod = Number(dados.formaArmacao);
@@ -136,139 +159,7 @@
                 }
             }
         }
-        if (!ehHorus) {
-            const selBraslab = async (aba, lista) => {
-                const cods = Array.isArray(lista) ? lista.filter(Boolean) : (lista ? [lista] : []);
-                if (cods.length === 0) return;
-                let svg = null;
-                for (let t = 0; t < 20; t++) {
-                    if (aba.includes("TRATAMENTO")) { const r = document.querySelector("rect.b3237caa-e4c2-48b7-b586-a500ad7c1440"); if (r) svg = r.closest("svg"); }
-                    else if (aba.includes("COLORAÇÃO")) { const p = document.querySelector("path.a2d83eae-812f-4330-8010-4f3a205c3946"); if (p) svg = p.closest("svg"); }
-                    else if (aba.includes("OUTROS")) { const p = document.querySelector("path.b72f2b9a-5a71-4e08-abbe-1a9fb681dbff"); if (p) svg = p.closest("svg"); }
-                    if (!svg) {
-                        const tx = Array.from(document.querySelectorAll("div,span,p,a,label,button")).find(e => e.children.length === 0 && e.getBoundingClientRect().width > 0 && (e.textContent || "").trim().toUpperCase().includes(aba));
-                        if (tx) svg = tx.parentElement?.querySelector("svg") || tx.parentElement?.parentElement?.querySelector("svg") || tx;
-                    }
-                    if (svg && svg.getBoundingClientRect().width > 0) break;
-                    svg = null;
-                    await esperar(120);
-                }
-                if (!svg) return;
-                svg.scrollIntoView({ block: "center" });
-                await esperar(120);
-                const rA = svg.getBoundingClientRect();
-                svg.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rA.left + rA.width / 2, clientY: rA.top + rA.height / 2 }));
-                for (const cS of cods) {
-                    let ln = null;
-                    for (let t = 0; t < 25; t++) {
-                        await esperar(120);
-                        ln = Array.from(document.querySelectorAll("tr")).find(tr => {
-                            if (tr.getBoundingClientRect().width === 0) return false;
-                            const th = (tr.querySelector("th,td")?.innerText || "").trim();
-                            return th === cS || th.replace(/^0+/, "") === cS.replace(/^0+/, "");
-                        });
-                        if (ln) break;
-                    }
-                    if (ln) {
-                        ln.scrollIntoView({ block: "center" });
-                        await esperar(90);
-                        const cel = ln.querySelector("td[id$='_Products']") || ln.lastElementChild;
-                        const sM = cel?.querySelector("svg") || cel;
-                        if (sM) {
-                            const rM = sM.getBoundingClientRect();
-                            sM.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rM.left + rM.width / 2, clientY: rM.top + rM.height / 2 }));
-                            await esperar(350);
-                        }
-                    }
-                }
-                await esperar(120);
-                const tit = Array.from(document.querySelectorAll("h1,h2,h3,h4,span,p,div")).find(e => e.children.length === 0 && e.getBoundingClientRect().width > 0 && (e.textContent || "").trim().toUpperCase().includes("SERVIÇOS /"));
-                if (tit) {
-                    const rT = tit.getBoundingClientRect();
-                    const box = tit.parentElement?.parentElement || tit.parentElement || document;
-                    const cX = Array.from(box.querySelectorAll("a,button,span,div,img,svg,i")).filter(e => {
-                        if (e === tit || e.contains(tit)) return false;
-                        const r = e.getBoundingClientRect();
-                        return r.width >= 6 && r.width <= 55 && r.height >= 6 && r.height <= 55 && r.left > rT.right && Math.abs(r.top - rT.top) < 40;
-                    });
-                    cX.sort((a, b) => (a.getBoundingClientRect().width * a.getBoundingClientRect().height) - (b.getBoundingClientRect().width * b.getBoundingClientRect().height));
-                    if (cX[0]) {
-                        const rX = cX[0].getBoundingClientRect();
-                        cX[0].dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rX.left + rX.width / 2, clientY: rX.top + rX.height / 2 }));
-                        if (typeof cX[0].click === "function") cX[0].click();
-                        await esperar(120);
-                    }
-                }
-            };
-            if (dados.codTratamento) await selBraslab("TRATAMENTO", [dados.codTratamento]);
-            const lCorB = (dados.codigosColoracao && dados.codigosColoracao.length > 0) ? dados.codigosColoracao : (dados.codColoracao ? [dados.codColoracao] : []);
-            if (lCorB.length > 0) await selBraslab("COLORAÇÃO", lCorB);
-            const lOut = [];
-            if (dados.corte) lOut.push("000818");
-            if (dados.pronta) lOut.push("000825");
-            if (dados.surfacada) lOut.push("000824");
-            if (dados.codigosServicosMontagem && dados.codigosServicosMontagem.length > 0) {
-                [...dados.codigosServicosMontagem].sort((a, b) => a === "000818" ? -1 : b === "000818" ? 1 : a === "000824" ? -1 : b === "000824" ? 1 : 0).forEach(c => { if (!lOut.includes(c)) lOut.push(c); });
-            }
-            if (lOut.length > 0) await selBraslab("OUTROS", lOut);
-        } else {
-            const addHorus = async (tH, cods) => {
-                const cL = (cods || []).map(c => String(c).trim()).filter(Boolean);
-                if (cL.length === 0) return;
-                const clkAdd = async (cod) => {
-                    const cSZ = cod.replace(/^0+/, "");
-                    let dA = Array.from(document.querySelectorAll(`[id^="tab_${cod}_"][id$="_Add"],[id^="tab_${cSZ}_"][id$="_Add"],.IncluirSvg[onclick*="'${cod}'"],.IncluirSvg[onclick*="'${cSZ}'"]`)).find(e => e.offsetParent !== null);
-                    if (!dA) {
-                        const ln = Array.from(document.querySelectorAll("table tr")).find(tr => tr.offsetParent !== null && ((tr.querySelector("td,th")?.textContent || "").trim() === cod || (tr.querySelector("td,th")?.textContent || "").trim().replace(/^0+/, "") === cSZ));
-                        if (ln) dA = ln.lastElementChild?.querySelector(".IncluirSvg,[onclick],svg,a,button") || ln.lastElementChild;
-                    }
-                    if (dA && dA.offsetParent !== null) {
-                        dA.scrollIntoView({ block: "center" });
-                        (dA.closest(".IncluirSvg,[onclick]") || dA).click();
-                        await esperar(180);
-                        return true;
-                    }
-                    return false;
-                };
-                const fMod = async () => {
-                    Array.from(document.querySelectorAll("#close_servicos,a.CloseModal,.CloseModal")).filter(e => e.offsetParent !== null || e.getBoundingClientRect().width > 0).forEach(lk => {
-                        const sX = lk.querySelector("svg") || lk, rX = lk.querySelector("rect") || sX;
-                        [rX, sX, lk].forEach(a => a.dispatchEvent(new MouseEvent("click", { bubbles: true })));
-                        if (typeof lk.click === "function") lk.click();
-                    });
-                    document.querySelectorAll(".ModalServicoEscolhido,.ModalTratamentos,.ModalMontagem,.ModalColoracao,.ModalArmacao,.ModalOutros").forEach(b => { b.classList.add("HideDiv"); b.classList.remove("Show_Modal", "show"); });
-                    document.querySelectorAll(".modal-backdrop").forEach(e => e.remove());
-                    document.querySelectorAll(".OverlayModal,.Show_OverlayModal,.Show_Modal,.Modal").forEach(e => e.classList.remove("Show_OverlayModal", "Show_Modal", "show", "in"));
-                    document.body.classList.remove("NoScroll", "modal-open");
-                    document.body.style.overflow = "";
-                };
-                const pend = [];
-                for (const c of cL) if (!await clkAdd(c)) pend.push(c);
-                if (pend.length > 0) {
-                    await fMod();
-                    await esperar(350);
-                    const gat = Array.from(document.querySelectorAll(`[onclick*="buscarServicos('${tH}'"]`)).find(e => e.offsetParent !== null && !e.closest(".cloned"));
-                    if (gat) gat.click();
-                    else if (typeof window.buscarServicos === "function") window.buscarServicos(tH, false);
-                    const pC = pend[0], pSZ = pC.replace(/^0+/, "");
-                    for (let t = 0; t < 22; t++) {
-                        await esperar(180);
-                        if (Array.from(document.querySelectorAll("table tr")).some(tr => tr.offsetParent !== null && ((tr.querySelector("td,th")?.textContent || "").trim() === pC || (tr.querySelector("td,th")?.textContent || "").trim().replace(/^0+/, "") === pSZ))) break;
-                    }
-                    await esperar(200);
-                    for (const c of pend) await clkAdd(c);
-                }
-                await fMod();
-            };
-            if (dados.codTratamento) await addHorus("T", [dados.codTratamento]);
-            const lCorH = (dados.codigosColoracao && dados.codigosColoracao.length > 0) ? dados.codigosColoracao : (dados.codColoracao ? [dados.codColoracao] : []);
-            if (lCorH.length > 0) await addHorus("C", lCorH);
-            const lMontH = [];
-            if (dados.tipoArmacao) lMontH.push((String(dados.tipoArmacao) === "5" || String(dados.tipoArmacao) === "8") ? "101" : "100");
-            if (dados.codigosServicosMontagem) dados.codigosServicosMontagem.forEach(c => { if (c !== "000818" && c !== "000824" && c !== "000825") lMontH.push(c); });
-            const uMont = [...new Set(lMontH.map(c => String(c).trim()).filter(Boolean))];
-            if (uMont.length > 0) await addHorus("M", uMont);
-        }
+
         const temVCA = Boolean(dados.arquivoVCA && dados.arquivoVCA.conteudo);
         if (!temVCA && dados.medidas) {
             preencher("mva", dados.medidas.v, false);
@@ -285,10 +176,8 @@
                 const op = Array.from(sArm.options).find(o => o.value === String(dados.tipoArmacao) || o.text.trim().toUpperCase() === nEsp || (ehHorus && o.text.trim().toUpperCase().includes(nEsp)));
                 if (op) {
                     sArm.value = op.value;
-                    if (ehHorus) {
-                        sArm.dispatchEvent(new Event("change", { bubbles: true }));
-                        if (window.jQuery) window.jQuery(sArm).val(op.value).trigger("change");
-                    }
+                    sArm.dispatchEvent(new Event("change", { bubbles: true }));
+                    if (window.jQuery) window.jQuery(sArm).val(op.value).trigger("change");
                     const vArm = document.getElementById("select2-armacao-container");
                     if (vArm) { vArm.textContent = op.text; vArm.title = op.text; }
                 }
@@ -302,61 +191,108 @@
         }
 
         const btnCalc = document.querySelector("a.BtnArmacaoCalc") || document.querySelector('a[onclick*="apirestCalculardiametro"]') || Array.from(document.querySelectorAll("a,button")).find(e => e.textContent.trim().toUpperCase() === "CALCULAR");
-        if (btnCalc && btnCalc.getBoundingClientRect().width > 0) {
+        if (btnCalc) {
             await esperar(250);
             btnCalc.click();
-            await esperar(300);
+            await esperar(350);
         }
+        await abrirAbaMobile("Serviços");
 
-        if (ehHorus && (dados.refAro || dados.corAro || dados.grifeAro || dados.condicaoAro)) {
-            const chkM = document.getElementById("Mostra_InfoArmacao");
-            if (chkM && !chkM.checked) {
-                const lb = document.querySelector('label[for="Mostra_InfoArmacao"]');
-                lb ? lb.click() : chkM.click();
-                await esperar(400);
-            }
-            const inRef = document.getElementById("referencia") || document.querySelector("input[id*='referencia' i]");
-            if (inRef && dados.refAro) preencher(inRef.id, dados.refAro, true);
-            const inGr = document.getElementById("marca") || document.getElementById("grife") || document.querySelector("input[id*='marca' i],input[id*='grife' i]");
-            if (inGr && dados.grifeAro) preencher(inGr.id, dados.grifeAro, false);
-            const sel2H = (elS, txA) => {
-                if (!elS || !txA) return;
-                const alv = String(txA).trim().toUpperCase();
-                const op = Array.from(elS.options || []).find(o => o.text.trim().toUpperCase() === alv || o.text.trim().toUpperCase().includes(alv));
-                if (op) {
-                    elS.value = op.value;
-                    elS.dispatchEvent(new Event("change", { bubbles: true }));
-                    if (window.jQuery) window.jQuery(elS).val(op.value).trigger("change");
-                    const vS = document.getElementById(`select2-${elS.id}-container`);
-                    if (vS) { vS.textContent = op.text; vS.title = op.text; }
+        if (!ehHorus) {
+            const selBraslab = async (aba, lista) => {
+                const cods = Array.isArray(lista) ? lista.filter(Boolean) : (lista ? [lista] : []);
+                if (cods.length === 0) return;
+
+                const buscarCardAba = () => {
+                    let s = null;
+                    if (aba.includes("TRATAMENTO")) { const r = document.querySelector("rect.b3237caa-e4c2-48b7-b586-a500ad7c1440"); if (r) s = r.closest("svg"); }
+                    else if (aba.includes("COLORAÇÃO")) { const p = document.querySelector("path.a2d83eae-812f-4330-8010-4f3a205c3946"); if (p) s = p.closest("svg"); }
+                    else if (aba.includes("OUTROS")) { const p = document.querySelector("path.b72f2b9a-5a71-4e08-abbe-1a9fb681dbff"); if (p) s = p.closest("svg"); }
+                    if (!s) {
+                        const tx = Array.from(document.querySelectorAll("div,span,p,a,label,button")).find(e => e.children.length === 0 && (e.textContent || "").trim().toUpperCase().includes(aba));
+                        if (tx) s = tx.parentElement?.querySelector("svg") || tx.parentElement?.parentElement?.querySelector("svg") || tx;
+                    }
+                    return s;
+                };
+
+                let svg = buscarCardAba();
+                if (svg && svg.getBoundingClientRect().width === 0) {
+                    const dots = Array.from(document.querySelectorAll(".owl-dot, .slick-dots button, .carousel-indicators li, [class*='dot']"));
+                    for (const d of dots) {
+                        d.click();
+                        await esperar(250);
+                        svg = buscarCardAba();
+                        if (svg && svg.getBoundingClientRect().width > 0) break;
+                    }
+                }
+                if (!svg) return;
+
+                svg.scrollIntoView({ block: "center" });
+                await esperar(150);
+                const rA = svg.getBoundingClientRect();
+                svg.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rA.left + rA.width / 2, clientY: rA.top + rA.height / 2 }));
+                if (typeof svg.click === "function") svg.click();
+
+                for (const cS of cods) {
+                    let ln = null;
+                    for (let t = 0; t < 25; t++) {
+                        await esperar(150);
+                        ln = Array.from(document.querySelectorAll("tr")).find(tr => {
+                            if (tr.getBoundingClientRect().width === 0) return false;
+                            const th = (tr.querySelector("th,td")?.innerText || "").trim();
+                            return th === cS || th.replace(/^0+/, "") === cS.replace(/^0+/, "");
+                        });
+                        if (ln) break;
+                    }
+                    if (ln) {
+                        ln.scrollIntoView({ block: "center" });
+                        await esperar(100);
+                        const cel = ln.querySelector("td[id$='_Products']") || ln.lastElementChild;
+                        const sM = cel?.querySelector("svg") || cel;
+                        if (sM) {
+                            const rM = sM.getBoundingClientRect();
+                            sM.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rM.left + rM.width / 2, clientY: rM.top + rM.height / 2 }));
+                            if (typeof sM.click === "function") sM.click();
+                            await esperar(400);
+                        }
+                    }
+                }
+
+                await esperar(150);
+                const tit = Array.from(document.querySelectorAll("h1,h2,h3,h4,span,p,div")).find(e => e.children.length === 0 && e.getBoundingClientRect().width > 0 && (e.textContent || "").trim().toUpperCase().includes("SERVIÇOS /"));
+                if (tit) {
+                    const rT = tit.getBoundingClientRect();
+                    const box = tit.parentElement?.parentElement || tit.parentElement || document;
+                    const cX = Array.from(box.querySelectorAll("a,button,span,div,img,svg,i")).filter(e => {
+                        if (e === tit || e.contains(tit)) return false;
+                        const r = e.getBoundingClientRect();
+                        return r.width >= 6 && r.width <= 55 && r.height >= 6 && r.height <= 55 && r.left > rT.right && Math.abs(r.top - rT.top) < 40;
+                    });
+                    cX.sort((a, b) => (a.getBoundingClientRect().width * a.getBoundingClientRect().height) - (b.getBoundingClientRect().width * b.getBoundingClientRect().height));
+                    if (cX[0]) {
+                        const rX = cX[0].getBoundingClientRect();
+                        cX[0].dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: rX.left + rX.width / 2, clientY: rX.top + rX.height / 2 }));
+                        if (typeof cX[0].click === "function") cX[0].click();
+                        await esperar(150);
+                    }
                 }
             };
-            const sCor = document.getElementById("cor") || document.querySelector("select[id*='cor' i]");
-            if (sCor && dados.corAro) {
-                const aC = String(dados.corAro).trim().toUpperCase();
-                for (let t = 0; t < 15; t++) {
-                    if (Array.from(sCor.options || []).some(o => o.text.trim().toUpperCase().includes(aC))) break;
-                    await esperar(300);
-                }
-                sel2H(sCor, dados.corAro);
-                const hC = document.getElementById("corSelecionado");
-                if (hC) hC.value = sCor.value;
-                if (typeof window.corEscolhida === "function") window.corEscolhida();
-                sCor.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-            }
-            if (dados.condicaoAro) {
-                const aCd = String(dados.condicaoAro).trim().toUpperCase();
-                const tB = aCd === "USO" ? ["USO", "EM USO", "USADO"] : [aCd];
-                const sSit = document.getElementById("situacao") || document.querySelector("select[id*='situacao' i],select[id*='condicao' i]") || Array.from(document.querySelectorAll("select")).find(s => Array.from(s.options || []).some(o => o.text.trim().toUpperCase() === "NOVO"));
-                if (sSit) {
-                    const opC = Array.from(sSit.options || []).find(o => tB.some(t => o.text.trim().toUpperCase().includes(t)));
-                    if (opC) sel2H(sSit, opC.text);
-                }
-            }
-        }
 
+            if (dados.codTratamento) await selBraslab("TRATAMENTO", [dados.codTratamento]);
+            const lCorB = (dados.codigosColoracao && dados.codigosColoracao.length > 0) ? dados.codigosColoracao : (dados.codColoracao ? [dados.codColoracao] : []);
+            if (lCorB.length > 0) await selBraslab("COLORAÇÃO", lCorB);
+            const lOut = [];
+            if (dados.corte) lOut.push("000818");
+            if (dados.pronta) lOut.push("000825");
+            if (dados.surfacada) lOut.push("000824");
+            if (dados.codigosServicosMontagem && dados.codigosServicosMontagem.length > 0) {
+                [...dados.codigosServicosMontagem].sort((a, b) => a === "000818" ? -1 : b === "000818" ? 1 : a === "000824" ? -1 : b === "000824" ? 1 : 0).forEach(c => { if (!lOut.includes(c)) lOut.push(c); });
+            }
+            if (lOut.length > 0) await selBraslab("OUTROS", lOut);
+        }
         const dPOD = dados.od?.dnpPerto || "", dPOE = dados.oe?.dnpPerto || "";
         if ((dados.medidas && (dados.medidas.dv || dados.medidas.ap || dados.medidas.af)) || dPOD || dPOE) {
+            await abrirAbaMobile("Óptica");
             const pRec = (el, val, int = false) => {
                 if (!el || !val) return;
                 let vL = String(val).trim();
@@ -369,11 +305,6 @@
                 el.blur();
                 el.dispatchEvent(new Event("blur", { bubbles: true }));
             };
-            for (let t = 0; t < 16; t++) {
-                const eT = document.getElementById("DistanciaVerticeOD");
-                if (eT && eT.getBoundingClientRect().width > 0) break;
-                await esperar(250);
-            }
             if (dados.medidas) {
                 pRec(document.getElementById("DistanciaVerticeOD"), dados.medidas.dv, false);
                 pRec(document.getElementById("DistanciaVerticeOE"), dados.medidas.dv, false);
@@ -389,21 +320,10 @@
             pRec(document.getElementById("DnpPerto_OE"), fmtDec(dPOE), false);
         }
 
+        await abrirAbaMobile("Paciente");
         preencher("paciente", dados.cliente, false);
         preencher("medico", dados.medico, false);
         preencher("crm", dados.crm, false);
-
-        const txObs = ehHorus ? dados.observacoesModelo : (dados.observacoesModelo || dados.condicoesAro || "");
-        if (txObs) {
-            if (!ehHorus) {
-                const chkO = document.getElementById("obsCiente");
-                if (chkO && !chkO.checked) {
-                    chkO.click();
-                    chkO.dispatchEvent(new Event("change", { bubbles: true }));
-                }
-            }
-            preencher("mensagem", txObs, !ehHorus);
-        }
 
         if (dados.codParticipante) {
             const inP = document.getElementById("itemComplementoReceita-codigo[]");
@@ -417,15 +337,27 @@
             }
         }
 
+        const txObs = ehHorus ? dados.observacoesModelo : (dados.observacoesModelo || dados.condicoesAro || "");
+        if (txObs) {
+            await abrirAbaMobile("Obs.");
+            const chkO = document.getElementById("obsCiente");
+            if (chkO && !chkO.checked) {
+                chkO.click();
+                chkO.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            preencher("mensagem", txObs, true);
+        }
+
         if (!ehHorus) {
             const chkD = document.getElementById("linhaDiferente");
-            if (chkD && chkD.getBoundingClientRect().width > 0 && !chkD.checked) {
+            if (chkD && !chkD.checked) {
                 chkD.click();
                 chkD.checked = true;
                 chkD.dispatchEvent(new Event("change", { bubbles: true }));
             }
         }
 
+        await abrirAbaMobile("Receita");
         window.scrollTo({ top: 0, behavior: "smooth" });
         alert("✅ Pedido preenchido com sucesso!");
     } catch (e) {
