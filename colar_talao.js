@@ -5,12 +5,43 @@
             texto = await navigator.clipboard.readText();
         } catch (err) {}
 
+        // Plano B sem cortar textos grandes (.VCA): cria uma caixa invisível e dispara o comando colar
         if (!texto || !texto.includes("TALAO_OTICA_LIDER")) {
-            texto = prompt("Cole aqui o texto copiado do Talão:");
+            const auxPaste = document.createElement("textarea");
+            auxPaste.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+            document.body.appendChild(auxPaste);
+            auxPaste.focus();
+            document.execCommand("paste");
+            texto = auxPaste.value;
+            document.body.removeChild(auxPaste);
+        }
+
+        // Plano C (apenas se o navegador bloquear o paste automático): abre janela grande que não corta o .VCA
+        if (!texto || !texto.includes("TALAO_OTICA_LIDER")) {
+            texto = await new Promise((resolve) => {
+                const overlay = document.createElement("div");
+                overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:15px;";
+                overlay.innerHTML = `
+                    <div style="background:#fff;padding:18px;border-radius:10px;width:100%;max-width:400px;font-family:sans-serif;">
+                        <div style="font-weight:bold;font-size:15px;margin-bottom:8px;color:#1a252f;">📋 Colar Dados do Talão</div>
+                        <textarea id="txtColaTalaoMobile" placeholder="Toque aqui, segure e clique em Colar..." style="width:100%;height:110px;padding:8px;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;font-size:12px;"></textarea>
+                        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+                            <button id="btnCancColaMob" style="background:#6c757d;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;">Cancelar</button>
+                            <button id="btnOkColaMob" style="background:#28a745;color:#fff;border:none;padding:8px 20px;border-radius:6px;font-weight:bold;">Preencher</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+                const area = document.getElementById("txtColaTalaoMobile");
+                area.focus();
+                document.getElementById("btnCancColaMob").onclick = () => { overlay.remove(); resolve(""); };
+                document.getElementById("btnOkColaMob").onclick = () => { const v = area.value; overlay.remove(); resolve(v); };
+            });
             if (!texto) return;
         }
 
         const dados = JSON.parse(texto);
+
         if (dados.origem !== "TALAO_OTICA_LIDER") return alert("⚠️ Copie um talão primeiro!");
 
         const ehHorus = location.hostname.toLowerCase().includes("grupoacert") || location.hostname.toLowerCase().includes("horus");
