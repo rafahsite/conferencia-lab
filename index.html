@@ -1038,6 +1038,32 @@
 		top: 3px;
 		}
 
+		/* NOTIFICAÇÃO RÁPIDA (TOAST) AO COPIAR */
+		.toast-copiado {
+			position: fixed;
+			bottom: 24px;
+			left: 130px; /* Alinhado logo abaixo do menu de Ações do Talão */
+			background-color: #28a745;
+			color: #ffffff;
+			padding: 10px 18px;
+			border-radius: 6px;
+			font-size: 13px;
+			font-weight: bold;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+			z-index: 999999;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			opacity: 0;
+			transform: translateY(10px);
+			transition: opacity 0.25s ease, transform 0.25s ease;
+			pointer-events: none;
+		}
+		.toast-copiado.visivel {
+			opacity: 1;
+			transform: translateY(0);
+		}
+
 
     /* ========================================================
        ADAPTAÇÃO RESPONSIVA PARA CELULAR (TELA ATÉ 768PX)
@@ -8875,8 +8901,9 @@ function limparBancoDadosCadastro() {
             renderizarTabelaTaloesRecebidos(listaTaloesRecebidosCache);
         }
 
-        abrirModalAvisoSistema("Pronto para Braslab!", `Talão da OS ${item.os} (${item.loja}) copiado! Vá na Braslab e clique em '⚡ Colar do Talão'.`, "sucesso");
+        mostrarToastCopiado("Copiado!");
     }
+
 
     async function puxarParaTalaoPedidos(idRegistro) {
         const item = listaTaloesRecebidosCache.find(x => x.id === idRegistro);
@@ -8951,7 +8978,7 @@ function limparBancoDadosCadastro() {
         alternarAba("talao");
         aplicarPrefixoLojaNaOSTalao();
 		calcularDiametroMinimoLente();
-        abrirModalAvisoSistema("Talão Carregado!", `Os dados da OS ${item.os} (${item.loja}) foram preenchidos no Talão de Pedidos.`, "sucesso");
+        mostrarToastCopiado("Talão Carregado!");
         document.querySelectorAll('#talao .format-grau').forEach(aplicarCorGrauTalao);
     }
 
@@ -9255,17 +9282,28 @@ function limparBancoDadosCadastro() {
         document.execCommand("copy");
         document.body.removeChild(aux);
 
-        const tipoReceitaAviso = temDadosLonge ? "Longe" : "Perto";
-        const infoFormaAviso = (window.arquivoVCATalaoAtual && window.arquivoVCATalaoAtual.nome)
-            ? `Arquivo VCA: ${window.arquivoVCATalaoAtual.nome}`
-            : `Forma: ${formaSelecionada || "Nenhuma"}`;
-
-        if (typeof abrirModalAvisoSistema === "function") {
-            abrirModalAvisoSistema("Pronto para Braslab!", `Copiado (${tipoReceitaAviso})! ${infoFormaAviso} | Tipo: ${tipoArmacaoBraslab || "Nenhum"}`, "sucesso");
-        } else {
-            alert(`Copiado (${tipoReceitaAviso})! ${infoFormaAviso} | Tipo: ${tipoArmacaoBraslab || "Nenhum"}`);
-        }
+        mostrarToastCopiado("Copiado!");
     }
+
+
+    function mostrarToastCopiado(texto = "Copiado!") {
+        let toast = document.getElementById("toastAvisoCopiado");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "toastAvisoCopiado";
+            toast.className = "toast-copiado";
+            document.body.appendChild(toast);
+        }
+        toast.innerHTML = `✅ ${texto}`;
+        toast.classList.add("visivel");
+
+        clearTimeout(toast.timerOcultar);
+        toast.timerOcultar = setTimeout(() => {
+            toast.classList.remove("visivel");
+        }, 2000);
+    }
+
+    
 	
 	    function desenharContornoVCATalao(conteudo, ponteMm) {
         const container = document.getElementById("vcaContornoContainer");
