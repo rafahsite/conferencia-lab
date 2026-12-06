@@ -2599,13 +2599,15 @@
                             <th>Nº OS</th>
                             <th>CLIENTE</th>
                             <th>CÓD. WEB / LENTE</th>
+                            <th>ENVIADO POR</th>
                             <th>STATUS</th>
-                            <th style="width: 140px;">AÇÕES</th>
+                            <th style="width: 95px;">AÇÕES</th>
                         </tr>
                     </thead>
                     <tbody id="tabelaTaloesRecebidosBody">
                         <tr>
-                            <td colspan="8" style="text-align: center; color: #666; font-style: italic; padding: 20px;">
+                            <td colspan="9" style="text-align: center; color: #666; font-style: italic; padding: 20px;">
+
                                 Nenhum talão recebido ainda. Quando as lojas enviarem pelo botão verde <b>"Enviar Talão"</b>, os pedidos aparecerão aqui.
                             </td>
                         </tr>
@@ -8753,7 +8755,7 @@ function limparBancoDadosCadastro() {
     async function carregarTaloesRecebidos() {
         if (!dbSupabase) return;
         const tbody = document.getElementById("tabelaTaloesRecebidosBody");
-        if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
 
         const { data, error } = await dbSupabase
             .from("taloes_enviados")
@@ -8762,7 +8764,7 @@ function limparBancoDadosCadastro() {
             .limit(200);
 
         if (error) {
-            if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
             return;
         }
 
@@ -8840,7 +8842,7 @@ function limparBancoDadosCadastro() {
         tbody.innerHTML = "";
 
         if (lista.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #666; font-style: italic; padding: 20px;">Nenhum talão recebido encontrado.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: #666; font-style: italic; padding: 20px;">Nenhum talão recebido encontrado.</td></tr>';
             return;
         }
 
@@ -8866,17 +8868,20 @@ function limparBancoDadosCadastro() {
             tr.insertCell(4).innerText = item.cliente || "-";
             tr.insertCell(5).innerText = item.cod_web ? `[${item.cod_web}] ${item.produto || ""}` : (item.produto || "-");
 
-            const tdStatus = tr.insertCell(6);
+            const nomeEnviador = item.dados_json?.camposTexto?.talao_solicitante || item.dados_json?.pacoteBraslab?.solicitante || "-";
+            tr.insertCell(6).innerText = nomeEnviador.toUpperCase();
+
+            const tdStatus = tr.insertCell(7);
             const ehVerde = item.status === "Copiado" || item.status === "Aberto";
             tdStatus.innerHTML = `<span style="background:${ehVerde ? '#d4edda' : '#fff3cd'}; color:${ehVerde ? '#155724' : '#856404'}; padding:3px 8px; border-radius:10px; font-weight:bold; font-size:11px;">${item.status || 'Pendente'}</span>`;
 
-            const tdAcoes = tr.insertCell(7);
+            const tdAcoes = tr.insertCell(8);
             tdAcoes.style.whiteSpace = "nowrap";
             tdAcoes.innerHTML = `
-                <button type="button" onclick="copiarRecebidoParaBraslab(${item.id})" style="background:#0056b3; color:#fff; padding:4px 8px; font-size:11px; border-radius:4px; margin-right:3px;" title="Copiar direto para colar no site da Braslab">📋 Braslab</button>
                 <button type="button" onclick="puxarParaTalaoPedidos(${item.id})" style="background:#28a745; color:#fff; padding:4px 8px; font-size:11px; border-radius:4px; margin-right:3px;" title="Abrir e preencher na aba Talão de Pedidos">📝 Abrir</button>
                 <button type="button" onclick="excluirTalaoRecebido(${item.id}, '${item.os}')" style="background:#cc0000; color:#fff; padding:4px 7px; font-size:11px; border-radius:4px;" title="Excluir">🗑️</button>
             `;
+
         });
     }
 
@@ -8910,16 +8915,22 @@ function limparBancoDadosCadastro() {
         if (!item || !item.dados_json) return;
 
         const { camposTexto = {}, checkboxes = {}, pacoteBraslab = {} } = item.dados_json;
+        const solicitanteLocalSalvo = document.getElementById("talao_solicitante")?.value || localStorage.getItem("ultimoSolicitanteTalaoLider") || "";
 
         document.querySelectorAll("#talao input[type='text'], #talao input[type='date'], #talao select").forEach(el => {
             if (el.id) {
-                el.value = camposTexto[el.id] || "";
+                if (el.id === "talao_solicitante") {
+                    el.value = solicitanteLocalSalvo;
+                } else {
+                    el.value = camposTexto[el.id] || "";
+                }
                 if (el.dataset) {
                     delete el.dataset.codigoServico;
                     delete el.dataset.codigosServicos;
                 }
             }
         });
+
 
 		
         const grupoSalvo = item.dados_json.grupoFormasAtivo || (Object.keys(checkboxes).some(k => k.startsWith("fh-") && checkboxes[k]) ? "horus" : "padrao");
