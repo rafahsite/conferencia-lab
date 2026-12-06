@@ -706,7 +706,7 @@
             flex-direction: column;
             gap: 8px;
             position: fixed;
-            left: 140px;
+            left: 130px;
             top: 150px;
             z-index: 9500;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1000,6 +1000,43 @@
             100% { transform: translateX(-100%); }
         }
 
+		/* Estilo para cabeçalho ordenável (Padrão Windows) */
+		th.ordenavel {
+		cursor: pointer;
+		user-select: none;
+		position: relative;
+		padding-top: 12px !important; /* Dá um espacinho em cima para a seta caber */
+		padding-bottom: 6px !important;
+		}
+		
+		th.ordenavel:hover {
+		background-color: #e9ecef;
+		}
+		
+		/* Desenho da setinha fina centralizada no topo */
+		th.ordenavel.asc::after,
+		th.ordenavel.desc::after {
+		content: '';
+		position: absolute;
+		top: 4px;
+		left: 50%;
+		width: 5px;
+		height: 5px;
+		border-right: 1px solid #555; /* Espessura e cor do traço fino */
+		border-bottom: 1px solid #555;
+		}
+		
+		/* Seta apontando para cima (Crescente: ^ ) */
+		th.ordenavel.asc::after {
+		transform: translateX(-50%) rotate(-135deg);
+		top: 6px;
+		}
+		
+		/* Seta apontando para baixo (Decrescente: v ) */
+		th.ordenavel.desc::after {
+		transform: translateX(-50%) rotate(45deg);
+		top: 3px;
+		}
 
 
     /* ========================================================
@@ -1359,7 +1396,7 @@
                 </div>
                 <span>Braslab</span>
             </a>
-			<a href="https://webpedidos.grupoacert.com.br/auth/login?acesso=faboptical&sistema=otica&idioma=pt" target="_blank" rel="noopener noreferrer" class="atalho-bolinha-item" title="Abrir Portal Horus">
+			<a href="https://webpedidos.grupoacert.com.br/auth/login?acesso=faboptical&sistema=otica" target="_blank" rel="noopener noreferrer" class="atalho-bolinha-item" title="Abrir Portal Horus">
                 <div class="atalho-bolinha-circulo">
                     <img src="formas/icone_horus.png" alt="Horus">
                 </div>
@@ -1534,7 +1571,7 @@
                 <div class="botoes-formulario-container">
                     <button type="submit" class="btn-submit">Adicionar na Planilha</button>
                     <button type="button" onclick="limparTabelaToda()" class="btn-clear">🔄 Limpar Tudo</button>
-                    <button type="button" onclick="gerarPDFouImprimir()" class="btn-pdf">🖨️ Salvar em PDF / Imprimir</button>
+					<button type="button" id="btnSalvarImprimirConferencia" onclick="gerarPDFouImprimir()" class="btn-pdf">🖨️ Salvar em PDF / Imprimir</button>
                 </div>
             </form>
 
@@ -4289,7 +4326,32 @@ function atualizarLojaSelecionada(textoCompleto) {
     document.getElementById("textoNomeLoja").innerText = opcaoTexto;
     numeroLojaAtual = textoCompleto;
     localStorage.setItem("ultimaLojaOticALider", textoCompleto);
+
+    var linhasTabela = document.querySelectorAll("#corpoTabela tr");
+    if (linhasTabela.length > 0) {
+        var novaLojaFormatada = String(parseInt(textoCompleto, 10)).padStart(2, '0');
+        var temLojaDiferente = Array.from(linhasTabela).some(tr => {
+            var celulaLoja = tr.cells[1];
+            return celulaLoja && celulaLoja.innerText.trim() !== novaLojaFormatada;
+        });
+
+        if (temLojaDiferente) {
+            abrirModalConfirmacaoConferencia(
+                "Você alterou a loja para " + opcaoTexto + ".\n\nDeseja atualizar também os " + linhasTabela.length + " item(ns) já lançados na tabela para esta loja?",
+                function() {
+                    linhasTabela.forEach(function(tr) {
+                        if (tr.cells[1]) tr.cells[1].innerText = novaLojaFormatada;
+                    });
+                },
+                null,
+                "Atualizar Loja na Tabela",
+                "🏢",
+                "#0056b3"
+            );
+        }
+    }
 }
+
 
 // Ouvinte de evento corrigido: apenas para o ID que realmente existe no HTML
 if (document.getElementById("arquivoCSV")) {
@@ -4692,6 +4754,12 @@ if (document.getElementById("arquivoCSV")) {
     document.getElementById("planilhaForm").addEventListener("submit", function(e) {
         e.preventDefault();
         
+        var vOs = document.getElementById("os").value.trim();
+        var vCodProd = document.getElementById("cod_produto").value.trim();
+        var vNf = document.getElementById("nf").value.trim();
+        var vDataISO = document.getElementById("data").value.trim();
+        var vDataBR = vDataISO.split("-").reverse().join("/");
+
         var vQuantidadeDigitada = parseFloat(document.getElementById("quantidade").value) || 0;
         var vValorNfOriginal = document.getElementById("valor_nf").value.trim();
         var valorNumericoNF = parseFloat(vValorNfOriginal.replace(/\./g, "").replace(",", ".")) || 0;
@@ -4707,19 +4775,152 @@ if (document.getElementById("arquivoCSV")) {
             vQtd = 1;
         }
 
+        // 1. Verifica duplicidade exata na tabela atual da tela (OS + Cód. Produto + NF + Qtd + Data)
+        var linhasAtuais = Array.from(document.querySelectorAll("#corpoTabela tr"));
+        var duplicadoNaTela = linhasAtuais.some(function(tr) {
+            var tds = tr.getElementsByTagName("td");
+            if (tds.length < 10) return false;
+            return (
+                tds[0].innerText.trim() === vOs &&
+                tds[3].innerText.trim() === vCodProd &&
+                tds[8].innerText.trim() === vNf &&
+                parseFloat(tds[6].innerText.trim()) === vQtd &&
+                tds[9].innerText.trim() === vDataBR
+            );
+        });
+
+        // 2. Verifica duplicidade exata no banco/histórico (OS + Cód. Produto + NF + Qtd + Data)
+        var duplicadoNoHistorico = (historicoProducao || []).some(function(h) {
+            return (
+                String(h.os || "").trim() === vOs &&
+                String(h.cod_produto || "").trim() === vCodProd &&
+                String(h.nf || "").trim() === vNf &&
+                parseFloat(h.quantidade) === vQtd &&
+                String(h.data || "").trim() === vDataISO
+            );
+        });
+
+        if (duplicadoNaTela || duplicadoNoHistorico) {
+            var codigosNaMesmaNF = [];
+
+            // Busca todos os códigos de produto da mesma OS + NF na tabela atual
+            linhasAtuais.forEach(function(tr) {
+                var tds = tr.getElementsByTagName("td");
+                if (tds.length >= 10 && tds[0].innerText.trim() === vOs && tds[8].innerText.trim() === vNf) {
+                    var cod = tds[3].innerText.trim();
+                    if (cod && !codigosNaMesmaNF.includes(cod)) codigosNaMesmaNF.push(cod);
+                }
+            });
+
+            // Busca todos os códigos de produto da mesma OS + NF no histórico/banco
+            (historicoProducao || []).forEach(function(h) {
+                if (String(h.os || "").trim() === vOs && String(h.nf || "").trim() === vNf) {
+                    var cod = String(h.cod_produto || "").trim();
+                    if (cod && !codigosNaMesmaNF.includes(cod)) codigosNaMesmaNF.push(cod);
+                }
+            });
+
+            var textoCodigos = codigosNaMesmaNF.length > 0 ? codigosNaMesmaNF.join(" e ") : vCodProd;
+            var labelCodigo = codigosNaMesmaNF.length > 1 ? "Cód. Produtos" : "Cód. Produto";
+
+            abrirModalAvisoSistema(
+                "Registro Duplicado!",
+                "Já existe um lançamento com a mesma OS (" + vOs + "), " + labelCodigo + " (" + textoCodigos + "), NF (" + vNf + "), Quantidade (" + vQtd + ") e Data (" + vDataBR + ").",
+                "erro",
+                function() {
+                    var campoNf = document.getElementById("nf");
+                    if (campoNf) {
+                        campoNf.focus();
+                        campoNf.select();
+                    }
+                }
+            );
+            return;
+        }
+
+
         var vValorNf = valorNumericoNF.toFixed(2).replace(".", ",");
 
-        abrirModalConfirmacaoConferencia(
-            "O valor que será incluído na planilha é: R$ " + vValorNf + "\n\nDeseja confirmar e incluir este serviço na planilha ou Cancelar para ajustar?",
-            function() {
-                gravarLinhaNaPlanilhaConferencia(vQtd, vValorNf);
-            },
-            function() {
-                document.getElementById("valor_nf").focus();
-                document.getElementById("valor_nf").select();
+        function prosseguirParaConfirmacaoValor() {
+            abrirModalConfirmacaoConferencia(
+                "O valor que será incluído na planilha é: R$ " + vValorNf + "\n\nDeseja confirmar e incluir este serviço na planilha ou Cancelar para ajustar?",
+                function() {
+                    gravarLinhaNaPlanilhaConferencia(vQtd, vValorNf);
+                },
+                function() {
+                    document.getElementById("valor_nf").focus();
+                    document.getElementById("valor_nf").select();
+                }
+            );
+        }
+
+        // 3. Verifica se a NF já existe no banco de dados (qualquer dia) ou na tabela atual da tela
+        var registrosMesmaNF = [];
+
+        (historicoProducao || []).forEach(function(h) {
+            if (vNf !== "" && String(h.nf || "").trim() === vNf) {
+                var dataItemBR = String(h.data || "").includes("-")
+                    ? String(h.data).split("-").reverse().join("/")
+                    : String(h.data || "");
+                registrosMesmaNF.push(
+                    "• OS: " + (h.os || "-") +
+                    " | WEB: " + (h.cod_web || "-") +
+                    " | Cód. Prod: " + (h.cod_produto || "-") +
+                    " | Cliente: " + (h.nome_cliente || "-") +
+                    " | Qtd: " + (h.quantidade || "-") +
+                    " | Valor: R$ " + (h.valor_nf || "0,00") +
+                    " | NF: " + (h.nf || "-") +
+                    " | Data: " + dataItemBR
+                );
             }
-        );
+        });
+
+        linhasAtuais.forEach(function(tr) {
+            var tds = tr.getElementsByTagName("td");
+            if (tds.length < 10) return;
+            if (vNf !== "" && tds[8].innerText.trim() === vNf) {
+                var spanWeb = tds[2].querySelector("span");
+                var webAtual = spanWeb ? spanWeb.innerText.trim() : tds[2].innerText.trim();
+                registrosMesmaNF.push(
+                    "• [Na Tabela Atual] OS: " + tds[0].innerText.trim() +
+                    " | WEB: " + (webAtual || "-") +
+                    " | Cód. Prod: " + tds[3].innerText.trim() +
+                    " | Cliente: " + tds[5].innerText.trim() +
+                    " | Qtd: " + tds[6].innerText.trim() +
+                    " | Valor: " + tds[7].innerText.trim() +
+                    " | NF: " + tds[8].innerText.trim() +
+                    " | Data: " + tds[9].innerText.trim()
+                );
+            }
+        });
+
+        if (registrosMesmaNF.length > 0) {
+            var detalhesNF = registrosMesmaNF.slice(0, 5).join("\n");
+            if (registrosMesmaNF.length > 5) {
+                detalhesNF += "\n... e mais " + (registrosMesmaNF.length - 5) + " lançamento(s) com esta NF.";
+            }
+
+            abrirModalConfirmacaoConferencia(
+                "⚠️ A NF " + vNf + " já consta no banco de dados:\n\n" +
+                detalhesNF +
+                "\n\nDeseja continuar e adicionar este item mesmo assim (ex: 2º código da mesma nota) ou Cancelar para corrigir a NF?",
+                function() {
+                    setTimeout(prosseguirParaConfirmacaoValor, 60);
+                },
+                function() {
+                    document.getElementById("nf").focus();
+                    document.getElementById("nf").select();
+                },
+                "Nota Fiscal Já Cadastrada",
+                "⚠️",
+                "#e0a800"
+            );
+            return;
+        }
+
+        prosseguirParaConfirmacaoValor();
     });
+
 
     function gravarLinhaNaPlanilhaConferencia(vQtd, vValorNf) {
         var tbody = document.getElementById("corpoTabela");
@@ -4854,7 +5055,11 @@ if (document.getElementById("arquivoCSV")) {
         );
     }
 
+var salvandoConferenciaAtivo = false;
+
 async function gerarPDFouImprimir() {
+    if (salvandoConferenciaAtivo) return;
+
     var nomeConferente = document.getElementById("conferenteInput").value.trim();
     if (nomeConferente === "") {
         abrirModalAvisoSistema(
@@ -4868,91 +5073,120 @@ async function gerarPDFouImprimir() {
         return;
     }
 
+    var btnSalvar = document.getElementById("btnSalvarImprimirConferencia");
+    salvandoConferenciaAtivo = true;
+    if (btnSalvar) {
+        btnSalvar.disabled = true;
+        btnSalvar.innerText = "⏳ Salvando...";
+    }
 
+    try {
+        await salvarLinhasConferenciaSemDuplicar(nomeConferente);
+        abrirJanelaImpressaoConferencia(nomeConferente);
+    } finally {
+        salvandoConferenciaAtivo = false;
+        if (btnSalvar) {
+            btnSalvar.disabled = false;
+            btnSalvar.innerText = "🖨️ Salvar em PDF / Imprimir";
+        }
+    }
+}
+
+async function salvarLinhasConferenciaSemDuplicar(nomeConferente) {
     var linhasTabela = document.querySelectorAll("#corpoTabela tr");
-    if (linhasTabela.length > 0) {
-        var loteParaNuvem = [];
+    if (linhasTabela.length === 0) return;
 
-        linhasTabela.forEach(function(linha) {
-            var celulas = linha.getElementsByTagName("td");
-            if (celulas.length < 10) return; 
-            
-            var codWebTexto = "";
-            var containerWeb = celulas[2].querySelector(".cell-web-container span");
-            if (containerWeb) {
-                codWebTexto = containerWeb.innerText.trim();
-            } else {
-                var inputTemp = celulas[2].querySelector("input");
-                codWebTexto = inputTemp ? inputTemp.value.trim() : celulas[2].innerText.trim();
+    var novosParaNuvem = [];
+    var atualizacoesNuvem = [];
+
+    linhasTabela.forEach(function(linha) {
+        var celulas = linha.getElementsByTagName("td");
+        if (celulas.length < 10) return;
+
+        var codWebTexto = "";
+        var containerWeb = celulas[2].querySelector(".cell-web-container span");
+        if (containerWeb) {
+            codWebTexto = containerWeb.innerText.trim();
+        } else {
+            var inputTemp = celulas[2].querySelector("input");
+            codWebTexto = inputTemp ? inputTemp.value.trim() : celulas[2].innerText.trim();
+        }
+
+        var textoData = celulas[9].innerText.trim();
+        var dataFormatada = obterDataBrasilia();
+        if (textoData.includes("/")) {
+            var partesData = textoData.split("/");
+            if (partesData.length === 3) {
+                dataFormatada = partesData[2] + "-" + partesData[1] + "-" + partesData[0];
             }
+        }
 
-            var textoData = celulas[9].innerText.trim(); 
-            var dataFormatada = obterDataBrasilia();
-            
-            if (textoData.includes("/")) {
-                var partesData = textoData.split("/");
-                if (partesData.length === 3) {
-                    dataFormatada = partesData[2] + "-" + partesData[1] + "-" + partesData[0];
-                }
-            }
+        var registro = {
+            os: celulas[0].innerText.trim(),
+            loja: String(celulas[1].innerText.trim()).padStart(2, '0'),
+            cod_web: codWebTexto,
+            cod_produto: celulas[3].innerText.trim(),
+            descricao: celulas[4].innerText.trim(),
+            fornecedor: linha.dataset.fornecedorItem || "BRASLAB",
+            nome_cliente: celulas[5].innerText.trim(),
+            quantidade: parseFloat(celulas[6].innerText.trim()) || 0,
+            data: dataFormatada,
+            valor_nf: celulas[7].innerText.trim().replace("R$ ", ""),
+            nf: celulas[8].innerText.trim(),
+            conferente: nomeConferente
+        };
 
-            var registro = {
-                os: celulas[0].innerText.trim(),                               
-                loja: celulas[1].innerText.trim(),                             
-                cod_web: codWebTexto,                                          
-                cod_produto: celulas[3].innerText.trim(),                      
-                descricao: celulas[4].innerText.trim(),							
-                fornecedor: linha.dataset.fornecedorItem || "BRASLAB",
-                nome_cliente: celulas[5].innerText.trim(),                    
-                quantidade: parseFloat(celulas[6].innerText.trim()) || 0,      
-                data: dataFormatada,                                           
-                valor_nf: celulas[7].innerText.trim().replace("R$ ", ""),      
-                nf: celulas[8].innerText.trim(),                               
-                conferente: nomeConferente
-            };
+        var indexExistente = historicoProducao.findIndex(h =>
+            String(h.os || "").trim() === String(registro.os).trim() &&
+            String(h.cod_produto || "").trim() === String(registro.cod_produto).trim() &&
+            String(h.nf || "").trim() === String(registro.nf).trim() &&
+            parseFloat(h.quantidade) === parseFloat(registro.quantidade) &&
+            String(h.data || "").trim() === String(registro.data).trim()
+        );
 
-            var indexDuplicado = historicoProducao.findIndex(h => 
-                String(h.os).trim() === String(registro.os).trim() && 
-                String(h.nf).trim() === String(registro.nf).trim() &&
-                h.data === registro.data
-            );
-            
-            if (indexDuplicado !== -1) {
-                historicoProducao[indexDuplicado] = registro;
-            } else {
-                historicoProducao.push(registro);
-            }
 
-            loteParaNuvem.push({
-                os: registro.os,
-                loja: registro.loja,
-                cod_web: registro.cod_web,
-                cod_produto: registro.cod_produto,
-                descricao: registro.descricao,
-                nome_cliente: registro.nome_cliente,
-                quantidade: registro.quantidade,
-                valor_nf: registro.valor_nf,
-                nf: registro.nf,
-                data: registro.data,
-                conferente: registro.conferente,
-                fornecedor: registro.fornecedor
+        if (indexExistente !== -1) {
+            var antigo = historicoProducao[indexExistente];
+            registro.id = antigo.id;
+
+            var houveAlteracao =
+                String(antigo.loja || "").padStart(2, '0') !== registro.loja ||
+                String(antigo.cod_web || "").trim() !== registro.cod_web ||
+                String(antigo.valor_nf || "").trim() !== registro.valor_nf ||
+                String(antigo.nf || "").trim() !== registro.nf ||
+                Number(antigo.quantidade) !== registro.quantidade ||
+                String(antigo.nome_cliente || "").trim() !== registro.nome_cliente ||
+                String(antigo.conferente || "").trim() !== registro.conferente;
+
+
+            historicoProducao[indexExistente] = registro;
+            if (houveAlteracao && registro.id) atualizacoesNuvem.push(registro);
+        } else {
+            historicoProducao.push(registro);
+            novosParaNuvem.push({
+                os: registro.os, loja: registro.loja, cod_web: registro.cod_web,
+                cod_produto: registro.cod_produto, descricao: registro.descricao,
+                nome_cliente: registro.nome_cliente, quantidade: registro.quantidade,
+                valor_nf: registro.valor_nf, nf: registro.nf, data: registro.data,
+                conferente: registro.conferente, fornecedor: registro.fornecedor
             });
-        });
+        }
+    });
 
-        localStorage.setItem("HistoricoProducaoLider", JSON.stringify(historicoProducao));
+    localStorage.setItem("HistoricoProducaoLider", JSON.stringify(historicoProducao));
 
-        if (loteParaNuvem.length > 0 && dbSupabase) {
-            const { data, error } = await dbSupabase.from("relatorios").insert(loteParaNuvem).select();
+    if (dbSupabase) {
+        if (novosParaNuvem.length > 0) {
+            const { data, error } = await dbSupabase.from("relatorios").insert(novosParaNuvem).select();
             if (error) {
                 abrirModalAvisoSistema("Erro na Nuvem", "Não foi possível salvar na nuvem (" + error.message + ").", "erro");
             } else if (data && data.length > 0) {
                 data.forEach(function(itemNuvem) {
                     var itemLocal = historicoProducao.find(h =>
-                        h.os === itemNuvem.os &&
-                        h.nf === itemNuvem.nf &&
-                        h.cod_produto === itemNuvem.cod_produto &&
-                        h.data === itemNuvem.data &&
-                        !h.id
+                        String(h.os).trim() === String(itemNuvem.os).trim() &&
+                        String(h.loja).padStart(2, '0') === String(itemNuvem.loja).padStart(2, '0') &&
+                        String(h.cod_produto).trim() === String(itemNuvem.cod_produto).trim() &&
+                        h.data === itemNuvem.data && !h.id
                     );
                     if (itemLocal) itemLocal.id = itemNuvem.id;
                 });
@@ -4960,9 +5194,21 @@ async function gerarPDFouImprimir() {
             }
         }
 
-        if (typeof atualizarLayoutHistorico === "function") atualizarLayoutHistorico(historicoProducao.length);
-        if (typeof filtrarHistoricoProducao === "function") filtrarHistoricoProducao();
+        for (const itemEditado of atualizacoesNuvem) {
+            await dbSupabase.from("relatorios").update({
+                loja: itemEditado.loja,
+                cod_web: itemEditado.cod_web, descricao: itemEditado.descricao,
+                nome_cliente: itemEditado.nome_cliente, quantidade: itemEditado.quantidade,
+                valor_nf: itemEditado.valor_nf, nf: itemEditado.nf, conferente: itemEditado.conferente
+            }).eq("id", itemEditado.id);
+        }
+
     }
+
+    if (typeof atualizarLayoutHistorico === "function") atualizarLayoutHistorico(historicoProducao.length);
+    if (typeof filtrarHistoricoProducao === "function") filtrarHistoricoProducao();
+}
+function abrirJanelaImpressaoConferencia(nomeConferente) {
     var novaJanela = window.open('', '_blank');
     var selectPlanilha = document.getElementById("selectLoja");
     var textoLoja = selectPlanilha.options[selectPlanilha.selectedIndex].text;
@@ -4970,20 +5216,20 @@ async function gerarPDFouImprimir() {
     var tabelaClone = document.getElementById("tabelaDados").cloneNode(true);
     var thAcoes = tabelaClone.querySelector('.col-actions');
     if (thAcoes) thAcoes.remove();
-       
+
     var colunasValorNf = tabelaClone.querySelectorAll('.col-valor-nf');
     colunasValorNf.forEach(function(col) { col.remove(); });
 
     var celulasAcoes = tabelaClone.querySelectorAll('.cell-actions');
     celulasAcoes.forEach(function(celula) { celula.remove(); });
-    
+
     var celulasWebOriginais = document.querySelectorAll("#corpoTabela tr td:nth-child(3)");
     var celulasWebClone = tabelaClone.querySelectorAll("tbody tr td:nth-child(3)");
-    
+
     celulasWebOriginais.forEach(function(celulaOriginal, index) {
         if (celulasWebClone[index]) {
             var span = celulaOriginal.querySelector("span");
-            var input = celulaOriginal.querySelector("input"); 
+            var input = celulaOriginal.querySelector("input");
             if (span) {
                 celulasWebClone[index].innerText = span.innerText;
             } else if (input) {
@@ -5015,7 +5261,7 @@ async function gerarPDFouImprimir() {
                 .rodape-conferido { margin-top: auto; padding-top: 40px; font-size: 11px; font-weight: bold; color: #000; width: 100%; text-align: left; text-transform: uppercase; }
                 #btnImportarMalote, #btnExportarCDAM, #statusBancoMalote { display: none !important; }
                 @page { size: landscape; margin: 11mm; }
-				@media print { .painel-acoes { display: none !important; } body { padding: 0; } }
+                @media print { .painel-acoes { display: none !important; } body { padding: 0; } }
                 .fornecedor-impressao { font-family: Arial, sans-serif; font-size: 12px; font-weight: bold; margin-top: 7px; transform: translateY(-8px); text-transform: uppercase; color: #000; text-align: right; width: 95%; }
             </style>
         </head>
@@ -5030,18 +5276,18 @@ async function gerarPDFouImprimir() {
             <div class="rodape-conferido">Conferido por: ${nomeConferente}</div>
         </body>
         </html>
-    `); 
+    `);
 
     novaJanela.document.close();
     var containerDestino = novaJanela.document.getElementById("conteudoImpressao");
     var cabecalhoCapa = containerDestino ? containerDestino.querySelector(".header-print") : null;
-    
+
     if (cabecalhoCapa) {
         var divFornCapa = novaJanela.document.createElement("div");
         divFornCapa.className = "fornecedor-impressao";
         divFornCapa.style.width = "95%";
         divFornCapa.style.display = "flex";
-        divFornCapa.style.justifyContent = "flex-end"; 
+        divFornCapa.style.justifyContent = "flex-end";
 
         if (fornecedorLivreConferencia.toUpperCase().trim() === "BRASLAB") {
             divFornCapa.innerHTML = '<img src="formas/logo_braslab.png" style="max-height: 32px; width: auto; display: block; object-fit: contain; transform: translateY(-15px); margin-bottom: -17px;">';
@@ -10001,6 +10247,94 @@ function copiarBookmarkletCelular() {
 
 
 
+</script>	
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const tabelas = document.querySelectorAll("table");
+
+  tabelas.forEach(tabela => {
+    const cabecalhos = tabela.querySelectorAll("th");
+    const temOs = Array.from(cabecalhos).some(th => th.innerText.trim() === "OS");
+
+    if (temOs) {
+      const tbody = tabela.querySelector("tbody") || tabela;
+      let colunaAtiva = null;
+      let ordemCrescente = true;
+      let reaplicando = false;
+
+      // Função isolada que ordena as linhas com base na coluna e direção salvas
+      function ordenarLinhas() {
+        if (colunaAtiva === null) return;
+        reaplicando = true;
+
+        const linhas = Array.from(tbody.querySelectorAll("tr")).filter(tr => tr.querySelectorAll("td").length > 0);
+
+        linhas.sort((linhaA, linhaB) => {
+          let valA = linhaA.children[colunaAtiva]?.innerText.trim() || "";
+          let valB = linhaB.children[colunaAtiva]?.innerText.trim() || "";
+
+          // Datas (DD/MM/AAAA)
+          if (/^\d{2}\/\d{2}\/\d{4}$/.test(valA) && /^\d{2}\/\d{2}\/\d{4}$/.test(valB)) {
+            const [dA, mA, aA] = valA.split("/");
+            const [dB, mB, aB] = valB.split("/");
+            return ordemCrescente 
+              ? new Date(aA, mA - 1, dA) - new Date(aB, mB - 1, dB)
+              : new Date(aB, mB - 1, dB) - new Date(aA, mA - 1, dA);
+          }
+
+          // Moeda (R$ 268,00) e Números puros (OS, Quantidade)
+          const numA = parseFloat(valA.replace("R$", "").replace(/\./g, "").replace(",", ".").trim());
+          const numB = parseFloat(valB.replace("R$", "").replace(/\./g, "").replace(",", ".").trim());
+
+          if (!isNaN(numA) && !isNaN(numB) && /^[\dR$\s.,-]+$/.test(valA)) {
+            return ordemCrescente ? numA - numB : numB - numA;
+          }
+
+          // Texto padrão
+          return ordemCrescente 
+            ? valA.localeCompare(valB, 'pt-BR', { numeric: true })
+            : valB.localeCompare(valA, 'pt-BR', { numeric: true });
+        });
+
+        linhas.forEach(linha => tbody.appendChild(linha));
+        
+        // Libera o observador logo após reorganizar
+        setTimeout(() => { reaplicando = false; }, 0);
+      }
+
+      // Configura o clique nos cabeçalhos (exceto na coluna AÇÕES)
+      cabecalhos.forEach((th, indiceColuna) => {
+        if (th.innerText.trim() === "AÇÕES") return;
+
+        th.classList.add("ordenavel");
+
+        th.addEventListener("click", () => {
+          if (colunaAtiva === indiceColuna) {
+            ordemCrescente = !ordemCrescente;
+          } else {
+            colunaAtiva = indiceColuna;
+            ordemCrescente = true;
+          }
+
+          cabecalhos.forEach(h => h.classList.remove("asc", "desc"));
+          th.classList.add(ordemCrescente ? "asc" : "desc");
+
+          ordenarLinhas();
+        });
+      });
+
+      // Observador: detecta quando a lixeira ou a busca recria as linhas e mantém a ordem
+      const observador = new MutationObserver(() => {
+        if (!reaplicando && colunaAtiva !== null) {
+          ordenarLinhas();
+        }
+      });
+
+      observador.observe(tbody, { childList: true });
+    }
+  });
+});
 </script>
+
 </body>
 </html>
