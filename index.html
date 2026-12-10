@@ -789,14 +789,21 @@
         }
 		
         .talao-acao-btn.btn-enviar-destaque {
-            background: #e8f5e9;
-            color: #1b5e20;
-            border-color: #c8e6c9;
+            background: #f8f9fa;
+            color: #1a252f;
+            border-color: #e4e6eb;
         }
         .talao-acao-btn.btn-enviar-destaque:hover {
             background: #28a745;
             color: #ffffff;
+            border-color: #cbd5e1;
         }
+        .talao-acao-btn.acao-selecionada {
+            background: #e8f5e9 !important;
+            color: #1b5e20 !important;
+            border-color: #28a745 !important;
+        }
+
         .talao-acao-btn.btn-limpar-destaque {
             background: #ffebee;
             color: #b71c1c;
@@ -2505,13 +2512,13 @@
                 </div>
 
 
-                <button type="button" class="talao-acao-btn btn-enviar-destaque" onclick="enviarTalao()">
+                <button type="button" id="btnEnviarTalaoLateral" class="talao-acao-btn btn-enviar-destaque" onclick="enviarTalao()">
                     <span>📤</span> Enviar Talão
                 </button>
                 <button type="button" class="talao-acao-btn" onclick="imprimirTalaoComNome()">
                     <span>🖨️</span> Imprimir Talão
                 </button>
-                <button type="button" class="talao-acao-btn item-braslab-dock" onclick="copiarTalaoParaBraslab()">
+                <button type="button" id="btnCopiarBraslabLateral" class="talao-acao-btn item-braslab-dock" onclick="copiarTalaoParaBraslab()">
                     <span>📋</span> Copiar Braslab
                 </button>
                 <button type="button" class="talao-acao-btn" onclick="document.getElementById('inputArquivoVCATalao').click()">
@@ -6027,7 +6034,8 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
 
     function limparTelaTalaoCompleta() {
      //   if (!confirm("🧹 Deseja limpar todos os campos preenchidos na tela do Talão de Pedidos?")) return;
-
+        document.querySelectorAll('#menuLateralTalao .talao-acao-btn').forEach(b => b.classList.remove('acao-selecionada'));
+        resetarTextoBotaoCopiarBraslab();
         fornecedorAtualTalao = "";
 
         // Salva a loja atual e o solicitante para não perder o padrão da máquina
@@ -8725,7 +8733,10 @@ function limparBancoDadosCadastro() {
         }
 
         const btn = document.getElementById("btnEnviarTalao");
+        const btnLateral = document.getElementById("btnEnviarTalaoLateral");
+
         if (btn) { btn.disabled = true; btn.innerText = "⏳ Enviando..."; }
+        if (btnLateral) { btnLateral.disabled = true; btnLateral.innerHTML = "<span>⏳</span> Enviando..."; }
 
         try {
             const payload = {
@@ -8748,6 +8759,7 @@ function limparBancoDadosCadastro() {
             }
         } finally {
             if (btn) { btn.disabled = false; btn.innerText = "📤 Enviar Talão"; }
+            if (btnLateral) { btnLateral.disabled = false; btnLateral.innerHTML = "<span>📤</span> Enviar Talão"; }
         }
     }
 
@@ -9295,9 +9307,14 @@ function limparBancoDadosCadastro() {
         document.execCommand("copy");
         document.body.removeChild(aux);
 
+        const btnTopo = document.getElementById("btnCopiarBraslab");
+        const btnLateral = document.getElementById("btnCopiarBraslabLateral");
+
+        if (btnTopo) btnTopo.innerText = "✅ Copiado!";
+        if (btnLateral) btnLateral.innerHTML = "<span>✅</span> Copiado!";
+
         mostrarToastCopiado("Copiado!");
     }
-
 
     function mostrarToastCopiado(texto = "Copiado!") {
         let toast = document.getElementById("toastAvisoCopiado");
@@ -10278,6 +10295,39 @@ function copiarBookmarkletCelular() {
     );
 }
 
+    // ========================================================
+    // DESTAQUE VERDE NO BOTÃO CLICADO DE AÇÕES DO TALÃO
+    // ========================================================
+    document.addEventListener("click", function(e) {
+        const menuTalao = document.getElementById("menuLateralTalao");
+        if (!menuTalao) return;
+
+        const btnClicado = e.target.closest(".talao-acao-btn");
+
+        if (btnClicado && menuTalao.contains(btnClicado)) {
+            menuTalao.querySelectorAll(".talao-acao-btn").forEach(b => b.classList.remove("acao-selecionada"));
+            if (btnClicado.id !== "btnCopiarBraslabLateral") {
+                resetarTextoBotaoCopiarBraslab();
+            }
+            if (btnClicado.id !== "btnLimparTelaTalaoTopo") {
+                btnClicado.classList.add("acao-selecionada");
+            }
+        } else if (!menuTalao.contains(e.target)) {
+            menuTalao.querySelectorAll(".talao-acao-btn").forEach(b => b.classList.remove("acao-selecionada"));
+            resetarTextoBotaoCopiarBraslab();
+        }
+    });
+
+	// ========================================================
+	// função auxiliar para resetar o texto do botão
+    // ========================================================
+	
+	    function resetarTextoBotaoCopiarBraslab() {
+        const btnTopo = document.getElementById("btnCopiarBraslab");
+        const btnLateral = document.getElementById("btnCopiarBraslabLateral");
+        if (btnTopo) btnTopo.innerText = "📋 Copiar";
+        if (btnLateral) btnLateral.innerHTML = "<span>📋</span> Copiar Braslab";
+    }
 
     // ========================================================
     // CONTROLE DO BOTÃO VOLTAR AO TOPO AO ROLAR A PÁGINA
