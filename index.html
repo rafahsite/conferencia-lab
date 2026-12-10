@@ -8775,7 +8775,7 @@ function limparBancoDadosCadastro() {
             .from("taloes_enviados")
             .select("*")
             .order("id", { ascending: false })
-            .limit(200);
+            .limit(50);
 
         if (error) {
             if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
