@@ -2915,7 +2915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         document.getElementById("telaLoginOverlay").style.display = "none";
         aplicarPermissoesUsuario(session.user.email);
-        await carregarDadosDaNuvem();
+        await carregarDadosDaNuvem(session.user.email);
     }
 
     async function fazerLoginSupabase() {
@@ -2944,7 +2944,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             } else {
                 document.getElementById("telaLoginOverlay").style.display = "none";
                 if (data && data.user) aplicarPermissoesUsuario(data.user.email);
-                await carregarDadosDaNuvem();
+                await carregarDadosDaNuvem(data?.user?.email || "");
             }
         } catch (err) {
             msgErro.innerText = "❌ Erro de conexão: " + err.message;
@@ -3011,7 +3011,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         alternarAba("inicio");
     }
 
-    async function carregarDadosDaNuvem() {
+    async function carregarDadosDaNuvem(emailUsuario = "") {
+        const ehLoja = (emailUsuario || "").toLowerCase().trim() === "lojas@oticalider.com";
+
         // 1. Carrega Lentes
         const { data: lentesNuvem } = await dbSupabase.from("lentes").select("*");
         if (lentesNuvem) {
@@ -3039,15 +3041,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             atualizarSelectsDeFornecedores();
         }
 
-        // 4. Carrega Relatórios
-        const { data: relNuvem } = await dbSupabase.from("relatorios").select("*").order("id", { ascending: true });
-        if (relNuvem) {
-            historicoProducao = relNuvem;
-            localStorage.setItem("HistoricoProducaoLider", JSON.stringify(historicoProducao));
-            atualizarLayoutHistorico(historicoProducao.length);
-            if (document.getElementById("rep_data_inicio").value) filtrarHistoricoProducao();
+        // 4. Carrega Relatórios APENAS no laboratório (últimos 60 dias)
+        if (!ehLoja) {
+            const dataLimite = new Date();
+            dataLimite.setDate(dataLimite.getDate() - 60);
+            const dataLimiteISO = dataLimite.toLocaleDateString("fr-CA", { timeZone: "America/Sao_Paulo" });
+
+            const { data: relNuvem } = await dbSupabase
+                .from("relatorios")
+                .select("*")
+                .gte("data", dataLimiteISO)
+                .order("id", { ascending: true });
+
+            if (relNuvem) {
+                historicoProducao = relNuvem;
+                localStorage.setItem("HistoricoProducaoLider", JSON.stringify(historicoProducao));
+                atualizarLayoutHistorico(historicoProducao.length);
+                if (document.getElementById("rep_data_inicio").value) filtrarHistoricoProducao();
+            }
         }
-		        // 5. Carrega Serviços Adicionais (Tratamentos, Coloração e Montagem)
+
+        // 5. Carrega Serviços Adicionais (Tratamentos, Coloração e Montagem)
         const { data: servicosNuvem } = await dbSupabase.from("servicos_adicionais").select("*");
         if (servicosNuvem && servicosNuvem.length > 0) {
             const tratNuvem = servicosNuvem.filter(s => s.tipo === "tratamento");
@@ -3068,13 +3082,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             }
         }
 
-		
-        if (typeof carregarTaloesRecebidos === "function") await carregarTaloesRecebidos();
         atualizarStatusConexaoMalote(true);
-
     }
-
-
 
     // ========================================================
     // VARIÁVEIS GLOBAIS E INICIALIZAÇÃO DE MEMÓRIA (ATUALIZADO)
@@ -3840,7 +3849,7 @@ function atualizarLayoutHistorico(quantidade) {
     }
 }
 
-function filtrarHistoricoProducao() {
+async function filtrarHistoricoProducao() {
     var lojaSelecionada = document.getElementById("rep_select_loja").value;
     var fornecedorSelecionado = document.getElementById("rep_filtro_fornecedor").value;
     var dataInicio = document.getElementById("rep_data_inicio").value;
@@ -3851,7 +3860,30 @@ function filtrarHistoricoProducao() {
         return;
     }
 
-    var filtrados = historicoProducao.filter(function(item) {
+    const dataLimite60 = new Date();
+    dataLimite60.setDate(dataLimite60.getDate() - 60);
+    const dataLimite60ISO = dataLimite60.toLocaleDateString("fr-CA", { timeZone: "America/Sao_Paulo" });
+
+    let baseBusca = historicoProducao;
+
+    if (dataInicio < dataLimite60ISO && dbSupabase) {
+        var tbodyLoading = document.querySelector("#relatorios table tbody");
+        if (tbodyLoading) {
+            tbodyLoading.innerHTML = '<tr><td colspan="12" style="text-align: center; padding: 15px; color: #0056b3; font-weight: bold;">⏳ Buscando histórico antigo na nuvem...</td></tr>';
+        }
+        const { data: relAntigos, error } = await dbSupabase
+            .from("relatorios")
+            .select("*")
+            .gte("data", dataInicio)
+            .lte("data", dataFim)
+            .order("id", { ascending: true });
+
+        if (!error && relAntigos) {
+            baseBusca = relAntigos;
+        }
+    }
+
+    var filtrados = baseBusca.filter(function(item) {
         var atendeData = (item.data >= dataInicio && item.data <= dataFim);
         var atendeLoja = (lojaSelecionada === "TODAS" || String(item.loja).padStart(2, '0') === String(lojaSelecionada).padStart(2, '0'));
         
@@ -3927,7 +3959,6 @@ function filtrarHistoricoProducao() {
 }
 
 
-
 // Vincula os cliques dos botões visuais às funções do sistema
 
 function vincularEventosRelatorio() {
@@ -3987,11 +4018,10 @@ function vincularEventosRelatorio() {
 }
 
 
-function executarBuscaGlobalRelatorio(termo) {
+async function executarBuscaGlobalRelatorio(termo) {
     var tbody = document.querySelector("#relatorios table tbody");
     if (!tbody) return;
 
-    // Se o usuário limpar o campo e buscar, restaura a filtragem padrão das caixas
     if (termo === "") {
         filtrarHistoricoProducao();
         return;
@@ -3999,19 +4029,34 @@ function executarBuscaGlobalRelatorio(termo) {
 
     var termoMinusculo = termo.toLowerCase();
 
-    // Filtra em TODO o histórico (independente de data, loja ou fornecedor)
+    // 1. Procura primeiro na memória local (últimos 60 dias) para economizar Egress
     var filtradosGlobal = historicoProducao.filter(function(item) {
         var osItem = String(item.os || "").toLowerCase();
         var nfItem = String(item.nf || "").toLowerCase();
-        
         return osItem.includes(termoMinusculo) || nfItem.includes(termoMinusculo);
     });
 
+    // 2. Se não achar nos últimos 60 dias, busca no histórico completo do Supabase
+    if (filtradosGlobal.length === 0 && dbSupabase) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; padding: 15px; color: #0056b3; font-weight: bold;">⏳ Buscando OS/NF no histórico antigo da nuvem...</td></tr>';
+        
+        const termoLimpo = termo.replace(/[,()]/g, "");
+        const { data: relAntigos, error } = await dbSupabase
+            .from("relatorios")
+            .select("*")
+            .or(`os.ilike.%${termoLimpo}%,nf.ilike.%${termoLimpo}%`)
+            .order("id", { ascending: true })
+            .limit(100);
+
+        if (!error && relAntigos) {
+            filtradosGlobal = relAntigos;
+        }
+    }
+
     tbody.innerHTML = "";
 
-    // Se não achar nada no banco inteiro
     if (filtradosGlobal.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; color: #cc0000; font-style: italic; padding: 15px;">🔍 Nenhuma OS ou NF encontrada com o termo "' + termo + '" em todo o histórico local.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; color: #cc0000; font-style: italic; padding: 15px;">🔍 Nenhuma OS ou NF encontrada com o termo "' + termo + '" em todo o histórico.</td></tr>';
         document.querySelector("#relatorios div[style*='border-top: 4px solid #0056b3'] div:nth-child(2)").innerText = "BUSCA GLOBAL";
         document.querySelector("#relatorios div[style*='border-top: 4px solid #17a2b8'] div:nth-child(2)").innerText = "0";
         document.getElementById("rep_total_pedidos_financeiro").innerText = "R$ 0,00";
@@ -4020,7 +4065,6 @@ function executarBuscaGlobalRelatorio(termo) {
 
     var totalFinanceiroAcumulado = 0;
 
-    // Renderiza os resultados encontrados na tabela
     filtradosGlobal.forEach(function(item) {
         var valorLimpo = String(item.valor_nf || "0").replace("R$", "").replace(/\s/g, "").replace(".", "").replace(",", ".");
         var valorNumerico = parseFloat(valorLimpo) || 0;
@@ -4065,11 +4109,11 @@ function executarBuscaGlobalRelatorio(termo) {
         celulaDel.appendChild(btnDel);
     });
 
-    // Atualiza os cards superiores com os dados da busca global
     document.querySelector("#relatorios div[style*='border-top: 4px solid #0056b3'] div:nth-child(2)").innerText = "RESULTADO DA BUSCA";
     document.querySelector("#relatorios div[style*='border-top: 4px solid #17a2b8'] div:nth-child(2)").innerText = filtradosGlobal.length;
     document.getElementById("rep_total_pedidos_financeiro").innerText = "R$ " + totalFinanceiroAcumulado.toFixed(2).replace(".", ",");
 }
+
 
 function imprimirFiltroRelatorio() {
     var dataInicio = document.getElementById("rep_data_inicio").value;
@@ -8766,27 +8810,28 @@ function limparBancoDadosCadastro() {
 	// ========================================================
     // LISTAGEM E AÇÕES DE TALÕES RECEBIDOS (PARTE 2/2)
     // ========================================================
-    async function carregarTaloesRecebidos() {
-        if (!dbSupabase) return;
-        const tbody = document.getElementById("tabelaTaloesRecebidosBody");
-        if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
+		async function carregarTaloesRecebidos() {
+			if (!dbSupabase) return;
+			const tbody = document.getElementById("tabelaTaloesRecebidosBody");
+			if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
+		
+		const { data, error } = await dbSupabase
+        .from("taloes_enviados")
+        .select("id, loja, os, cliente, cod_web, produto, data, criado_em, status, solicitante:dados_json->camposTexto->>talao_solicitante")
+        .order("id", { ascending: false })
+        .limit(80);
 
-        const { data, error } = await dbSupabase
-            .from("taloes_enviados")
-            .select("*")
-            .order("id", { ascending: false })
-            .limit(50);
-
-        if (error) {
-            if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
-            return;
-        }
-
-        listaTaloesRecebidosCache = data || [];
-        popularFiltroLojasTaloesRecebidos(listaTaloesRecebidosCache);
-        renderizarTabelaTaloesRecebidos(listaTaloesRecebidosCache);
-		filtrarTaloesRecebidos();
-    }
+		
+			if (error) {
+				if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
+				return;
+			}
+		
+			listaTaloesRecebidosCache = data || [];
+			popularFiltroLojasTaloesRecebidos(listaTaloesRecebidosCache);
+			renderizarTabelaTaloesRecebidos(listaTaloesRecebidosCache);
+			filtrarTaloesRecebidos();
+		}
 
     function atualizarBotaoExcluirSelecionadosTalao() {
         const marcados = document.querySelectorAll(".tr-check-item:checked");
@@ -8882,8 +8927,9 @@ function limparBancoDadosCadastro() {
             tr.insertCell(4).innerText = item.cliente || "-";
             tr.insertCell(5).innerText = item.cod_web ? `[${item.cod_web}] ${item.produto || ""}` : (item.produto || "-");
 
-            const nomeEnviador = item.dados_json?.camposTexto?.talao_solicitante || item.dados_json?.pacoteBraslab?.solicitante || "-";
+            const nomeEnviador = item.solicitante || item.dados_json?.camposTexto?.talao_solicitante || item.dados_json?.pacoteBraslab?.solicitante || "-";
             tr.insertCell(6).innerText = nomeEnviador.toUpperCase();
+
 
             const tdStatus = tr.insertCell(7);
             const ehVerde = item.status === "Copiado" || item.status === "Aberto";
@@ -8923,13 +8969,26 @@ function limparBancoDadosCadastro() {
         mostrarToastCopiado("Copiado!");
     }
 
+	async function puxarParaTalaoPedidos(idRegistro) {
+		let item = listaTaloesRecebidosCache.find(x => x.id === idRegistro);
+		if (!item) return;
+	
+		if (!item.dados_json && dbSupabase) {
+			const { data, error } = await dbSupabase
+				.from("taloes_enviados")
+				.select("dados_json")
+				.eq("id", idRegistro)
+				.single();
+	
+			if (error || !data?.dados_json) {
+				abrirModalAvisoSistema("Erro", "Não foi possível carregar os dados deste talão.", "erro");
+				return;
+			}
+			item.dados_json = data.dados_json;
+		}
 
-    async function puxarParaTalaoPedidos(idRegistro) {
-        const item = listaTaloesRecebidosCache.find(x => x.id === idRegistro);
-        if (!item || !item.dados_json) return;
-
-        const { camposTexto = {}, checkboxes = {}, pacoteBraslab = {} } = item.dados_json;
-        const solicitanteLocalSalvo = document.getElementById("talao_solicitante")?.value || localStorage.getItem("ultimoSolicitanteTalaoLider") || "";
+		const { camposTexto = {}, checkboxes = {}, pacoteBraslab = {} } = item.dados_json;
+		const solicitanteLocalSalvo = document.getElementById("talao_solicitante")?.value || localStorage.getItem("ultimoSolicitanteTalaoLider") || "";
 
         document.querySelectorAll("#talao input[type='text'], #talao input[type='date'], #talao select").forEach(el => {
             if (el.id) {
