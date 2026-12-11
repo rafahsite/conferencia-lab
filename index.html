@@ -1072,7 +1072,285 @@
 			opacity: 1;
 			transform: translateY(0);
 		}
-
+		/* ========================================================
+		CHAT FLUTUANTE EM TEMPO REAL (ÓTICA LÍDER <-> LABORATÓRIO)
+		======================================================== */
+		#btnChatFlutuante {
+			position: fixed;
+			bottom: 24px;
+			right: 65px;
+			width: 46px;
+			height: 46px;
+			border-radius: 50%;
+			background-color: #28a745;
+			color: #ffffff;
+			border: none;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 21px;
+			z-index: 9998;
+			transition: transform 0.2s ease, background-color 0.2s ease;
+			padding: 0;
+		}
+		#btnChatFlutuante:hover {
+			background-color: #218838;
+			transform: translateY(-2px) scale(1.05);
+		}
+		.chat-badge-nao-lidas {
+			position: absolute;
+			top: -4px;
+			right: -4px;
+			background-color: #cc0000;
+			color: #ffffff;
+			font-size: 10px;
+			font-weight: bold;
+			min-width: 18px;
+			height: 18px;
+			border-radius: 50%;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			border: 2px solid #ffffff;
+		}
+		#janelaChatFlutuante {
+			display: none;
+			position: fixed;
+			bottom: 80px;
+			right: 65px;
+			width: 360px;
+			max-width: calc(100vw - 30px);
+			height: 475px;
+			background: #ffffff;
+			border-radius: 12px;
+			box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+			border: 1px solid #dee2e6;
+			z-index: 99999;
+			flex-direction: column;
+			overflow: hidden;
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+		}
+		.chat-header {
+			background: linear-gradient(135deg, #1a252f 0%, #0056b3 100%);
+			color: #ffffff;
+			padding: 11px 14px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		.chat-header-info {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+		.chat-header-titulo {
+			font-size: 13.5px;
+			font-weight: bold;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.chat-header-sub {
+			font-size: 11px;
+			opacity: 0.9;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+		.chat-status-dot {
+			width: 9px;
+			height: 9px;
+			border-radius: 50%;
+			display: inline-block;
+			background-color: #adb5bd;
+			flex-shrink: 0;
+		}
+		.chat-status-dot.online {
+			background-color: #2ecc71;
+			box-shadow: 0 0 6px #2ecc71;
+		}
+		.chat-btn-fechar {
+			background: transparent;
+			border: none;
+			color: #ffffff;
+			font-size: 20px;
+			cursor: pointer;
+			padding: 0 4px;
+			line-height: 1;
+		}
+		.chat-barra-identificacao {
+			background: #f1f3f5;
+			padding: 8px 12px;
+			border-bottom: 1px solid #dee2e6;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 12px;
+			font-weight: bold;
+			color: #333;
+		}
+		.chat-barra-identificacao select {
+			flex: 1;
+			padding: 5px 8px;
+			border: 1px solid #ced4da;
+			border-radius: 5px;
+			font-size: 12px;
+			font-weight: bold;
+			background: #ffffff;
+			cursor: pointer;
+		}
+		.chat-barra-identificacao select:disabled {
+			background: #e9ecef;
+			color: #495057;
+			cursor: not-allowed;
+		}
+		.chat-barra-acoes-lab {
+			background: #fff8e1;
+			padding: 6px 12px;
+			border-bottom: 1px solid #ffeeba;
+			display: none;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 11px;
+			color: #856404;
+		}
+		.chat-btn-destravar {
+			background: #ff9800;
+			color: #ffffff;
+			border: none;
+			border-radius: 4px;
+			padding: 3px 8px;
+			font-size: 10.5px;
+			font-weight: bold;
+			cursor: pointer;
+		}
+		.chat-btn-destravar:hover {
+			background: #e68900;
+		}
+		.chat-lista-lojas-lab {
+			flex: 1;
+			overflow-y: auto;
+			background: #ffffff;
+		}
+		.chat-item-loja-lab {
+			padding: 10px 14px;
+			border-bottom: 1px solid #f1f3f5;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			cursor: pointer;
+			transition: background 0.15s;
+		}
+		.chat-item-loja-lab:hover {
+			background: #f8f9fa;
+		}
+		.chat-mensagens-area {
+			flex: 1;
+			padding: 12px;
+			overflow-y: auto;
+			background-color: #efeae2;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+		.chat-bolha {
+			max-width: 82%;
+			padding: 7px 10px;
+			border-radius: 8px;
+			font-size: 12.5px;
+			line-height: 1.35;
+			position: relative;
+			word-wrap: break-word;
+			box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+		}
+		.chat-bolha.enviada {
+			align-self: flex-end;
+			background-color: #d9fdd3;
+			color: #111b21;
+			border-top-right-radius: 0;
+		}
+		.chat-bolha.recebida {
+			align-self: flex-start;
+			background-color: #ffffff;
+			color: #111b21;
+			border-top-left-radius: 0;
+		}
+		.chat-bolha-autor {
+			font-size: 10px;
+			font-weight: bold;
+			color: #0056b3;
+			margin-bottom: 2px;
+		}
+		.chat-bolha-rodape {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 4px;
+			font-size: 9.5px;
+			color: #667781;
+			margin-top: 3px;
+		}
+		.chat-check-status {
+			font-weight: bold;
+			font-size: 11px;
+			letter-spacing: -1px;
+		}
+		.chat-check-status.enviando { color: #8696a0; letter-spacing: 0; }
+		.chat-check-status.enviado { color: #8696a0; }
+		.chat-check-status.entregue { color: #0088cc; }
+		.chat-rodape-input {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			padding: 8px 10px;
+			background: #f0f2f5;
+			border-top: 1px solid #dee2e6;
+		}
+		.chat-rodape-input input {
+			flex: 1;
+			padding: 8px 12px;
+			border: 1px solid #ced4da;
+			border-radius: 20px;
+			font-size: 13px;
+			outline: none;
+		}
+		.chat-rodape-input button {
+			background-color: #28a745;
+			color: white;
+			border: none;
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			font-size: 15px;
+			padding: 0;
+		}
+		.chat-rodape-input button:hover {
+			background-color: #218838;
+		}
+		@media print {
+			#btnChatFlutuante, #janelaChatFlutuante {
+				display: none !important;
+			}
+		}
+		@media (max-width: 768px) {
+			#btnChatFlutuante {
+				bottom: 70px;
+				right: 16px;
+			}
+			#janelaChatFlutuante {
+				bottom: 125px;
+				right: 15px;
+				height: 410px;
+			}
+		}
+		
+		
 
     /* ========================================================
        ADAPTAÇÃO RESPONSIVA PARA CELULAR (TELA ATÉ 768PX)
@@ -2015,8 +2293,10 @@
                                             <option value="taloes_enviados">Talões Recebidos (taloes_enviados)</option>
                                             <option value="malotes_enviados">Malotes Recebidos (malotes_enviados)</option>
                                             <option value="relatorios">Relatórios (relatorios)</option>
-                                            <option value="TODAS_MOVIMENTACOES">Todas as 3 tabelas acima</option>
+                                            <option value="chat_mensagens">Mensagens do Chat (chat_mensagens)</option>
+                                            <option value="TODAS_MOVIMENTACOES">Todas as 4 tabelas acima</option>
                                         </select>
+
                                     </div>
 
                                     <div style="display: flex; flex-direction: column; width: 170px;">
@@ -2805,18 +3085,22 @@
         </div>
     </div>
 
-    <!-- MODAL EXCLUSIVO DE CONFIRMAÇÃO DA ABA CONFERÊNCIA LAB -->
-    <div id="modalConfirmacaoConferencia" class="modal-overlay" style="z-index: 999999;">
-        <div class="modal-box" style="max-width: 400px; text-align: center; padding: 25px 20px; border-top: 5px solid #0056b3;">
-            <div style="font-size: 38px; margin-bottom: 10px;">📋</div>
-            <h3 id="tituloConfirmacaoConferencia" style="margin: 0 0 8px 0; color: #333; font-size: 18px;">Confirmação de Valor</h3>
-            <p id="textoConfirmacaoConferencia" style="margin: 0 0 20px 0; color: #555; font-size: 14px; line-height: 1.4;"></p>
-            <div style="display: flex; justify-content: center; gap: 12px;">
-                <button type="button" id="btnOkConfirmacaoConferencia" onclick="confirmarModalConferencia()" style="background-color: #28a745; color: white; border: none; padding: 8px 28px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">OK</button>
-                <button type="button" id="btnCancelarConfirmacaoConferencia" onclick="cancelarModalConferencia()" style="background-color: #6c757d; color: white; border: none; padding: 8px 22px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">Cancelar</button>
+    <!-- MODAL DE PIN PARA LIBERAR TROCA DE LOJA (LABORATÓRIO) -->
+    <div id="modalPinLiberarLojaLab" class="modal-overlay" style="z-index: 999999;">
+        <div class="modal-box" style="max-width: 360px; text-align: center; padding: 24px 20px; border-top: 5px solid #ff9800;">
+            <div style="font-size: 36px; margin-bottom: 8px;">🔐</div>
+            <h3 style="margin: 0 0 8px 0; color: #333; font-size: 17px;">Confirmar Desbloqueio</h3>
+            <p id="textoPinLiberarLojaLab" style="margin: 0 0 14px 0; color: #555; font-size: 13px; line-height: 1.4;"></p>
+            <input type="password" id="inputPinLiberarLojaLab" inputmode="numeric" maxlength="10" placeholder="Digite o PIN"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmarDestravarLojaComPin(); }"
+                style="width: 100%; padding: 10px; font-size: 16px; text-align: center; letter-spacing: 3px; font-weight: bold; border: 1px solid #ced4da; border-radius: 6px; box-sizing: border-box; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: center; gap: 10px;">
+                <button type="button" id="btnConfirmarPinLab" onclick="confirmarDestravarLojaComPin()" style="background-color: #28a745; color: white; border: none; padding: 8px 24px; font-size: 13px; font-weight: bold; border-radius: 6px; cursor: pointer;">Confirmar</button>
+                <button type="button" onclick="fecharModalPinLiberarLojaLab()" style="background-color: #6c757d; color: white; border: none; padding: 8px 18px; font-size: 13px; font-weight: bold; border-radius: 6px; cursor: pointer;">Cancelar</button>
             </div>
         </div>
     </div>
+
 
     <!-- MODAL EXCLUSIVO DE CONFIRMAÇÃO DA ABA CAPA MALOTE -->
     <div id="modalConfirmacaoMalote" class="modal-overlay" style="z-index: 999999;">
@@ -2863,6 +3147,55 @@
             <polygon fill="#ffffff" points="85.46 63.21 68.89 45.69 68.89 93.46 66.33 93.46 66.33 45.69 48.42 63.52 46.63 61.71 67.61 40.85 88.25 61.4 86.46 63.21"/>
         </svg>
     </button>
+	
+<!-- BOTÃO E JANELA DE CHAT FLUTUANTE -->
+<button type="button" id="btnChatFlutuante" onclick="alternarJanelaChat()" title="Abrir Chat com Laboratório / Lojas">
+    💬
+    <span id="badgeChatNaoLidas" class="chat-badge-nao-lidas">0</span>
+</button>
+
+<div id="janelaChatFlutuante">
+    <div class="chat-header">
+        <div class="chat-header-info">
+            <div class="chat-header-titulo" id="chatTituloCabecalho">💬 Chat Ótica Líder</div>
+            <div class="chat-header-sub">
+                <span id="chatDotOnlineHeader" class="chat-status-dot"></span>
+                <span id="chatSubtituloCabecalho">Conectando...</span>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <button type="button" id="btnVoltarListaLab" onclick="voltarParaListaLojasLab()" style="display: none; background: rgba(255,255,255,0.2); border: none; color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 4px; cursor: pointer;">⬅ Lojas</button>
+            <button type="button" class="chat-btn-fechar" onclick="alternarJanelaChat()" title="Fechar Chat">&times;</button>
+        </div>
+    </div>
+
+    <!-- Barra de Seleção da Loja (Trava após confirmação) -->
+    <div id="chatBarraIdentificacaoLoja" class="chat-barra-identificacao" style="display: none;">
+        <span id="chatIconeCadeadoLoja">🔓</span>
+        <select id="selectLojaChatFlutuante" onchange="confirmarEscolhaLojaChat(this.value)">
+            <option value="">-- Selecione sua loja --</option>
+        </select>
+    </div>
+
+    <!-- Barra de Controle do Laboratório para Destravar Loja -->
+    <div id="chatBarraControleLab" class="chat-barra-acoes-lab">
+        <span>Loja selecionou errado?</span>
+        <button type="button" class="chat-btn-destravar" onclick="destravarSeletorLojaRemoto()">🔓 Liberar Troca de Loja</button>
+    </div>
+
+    <!-- Lista de Lojas (Visão Laboratório) -->
+    <div id="chatContainerListaLab" class="chat-lista-lojas-lab" style="display: none;"></div>
+
+    <!-- Área de Mensagens -->
+    <div id="chatAreaMensagens" class="chat-mensagens-area"></div>
+
+    <!-- Campo de Envio -->
+    <form id="formEnviarMensagemChat" class="chat-rodape-input" onsubmit="enviarMensagemChatRealtime(event)">
+        <input type="text" id="inputTextoMensagemChat" placeholder="Digite sua mensagem..." autocomplete="off">
+        <button type="submit" title="Enviar">➤</button>
+    </form>
+</div>
+
 
 	
 <script>
@@ -3081,8 +3414,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                 localStorage.setItem("BDServicosMontagemLider", JSON.stringify(bancoDadosServicosMontagem));
             }
         }
-
+		iniciarChatRealtimeSupabase(ehLoja);
         atualizarStatusConexaoMalote(true);
+		
     }
 
     // ========================================================
@@ -3709,6 +4043,26 @@ function renderizarListaServicosNoModalTalao(dados) {
                 datalistTalao.appendChild(opt);
             });
         }
+		
+		        // 7. Atualiza o seletor e a lista do Chat Flutuante em tempo real
+        var selectChatFlutuante = document.getElementById("selectLojaChatFlutuante");
+        if (selectChatFlutuante && !selectChatFlutuante.disabled) {
+            var valorAntigoChat = selectChatFlutuante.value;
+            selectChatFlutuante.innerHTML = '<option value="">-- Selecione sua loja --</option>';
+            [...lojasParaExibir]
+                .sort((a, b) => parseInt(a.num, 10) - parseInt(b.num, 10))
+                .forEach(l => {
+                    var nomeComp = `${l.num} ${l.nome}`;
+                    selectChatFlutuante.add(new Option(nomeComp, nomeComp));
+                });
+            if ([...selectChatFlutuante.options].some(o => o.value === valorAntigoChat)) {
+                selectChatFlutuante.value = valorAntigoChat;
+            }
+        }
+        if (typeof atualizarTelaChatPorPerfil === "function" && document.getElementById("janelaChatFlutuante")?.style.display === "flex") {
+            atualizarTelaChatPorPerfil();
+        }
+
 
 	}
 
@@ -9999,7 +10353,8 @@ function calcularDiametroMinimoLente() {
                 "relatorios",
                 "malotes_enviados",
                 "taloes_enviados",
-				"configuracoes_sistema"
+                "chat_mensagens",
+                "configuracoes_sistema"
             ];
 
             const backupObj = {
@@ -10070,22 +10425,26 @@ function calcularDiametroMinimoLente() {
             "taloes_enviados": "Talões Recebidos",
             "malotes_enviados": "Malotes Recebidos",
             "relatorios": "Relatórios",
-            "TODAS_MOVIMENTACOES": "Talões, Malotes e Relatórios"
+            "chat_mensagens": "Mensagens do Chat",
+            "TODAS_MOVIMENTACOES": "Talões, Malotes, Relatórios e Chat"
         };
 
         abrirModalConfirmacaoConferencia(
             `Deseja apagar permanentemente todos os registros de "${nomesAmigaveis[tabelaAlvo]}" anteriores a ${dataLimiteBR} (${dias} dias atrás)?\n\nCertifique-se de ter baixado o backup antes!`,
             async function() {
                 const listaTabelas = tabelaAlvo === "TODAS_MOVIMENTACOES"
-                    ? ["taloes_enviados", "malotes_enviados", "relatorios"]
+                    ? ["taloes_enviados", "malotes_enviados", "relatorios", "chat_mensagens"]
                     : [tabelaAlvo];
 
                 try {
                     for (const tbl of listaTabelas) {
+                        const colunaData = tbl === "chat_mensagens" ? "criado_em" : "data";
+                        const valorCorte = tbl === "chat_mensagens" ? `${dataLimiteISO}T00:00:00Z` : dataLimiteISO;
+
                         const { error } = await dbSupabase
                             .from(tbl)
                             .delete()
-                            .lt("data", dataLimiteISO);
+                            .lt(colunaData, valorCorte);
 
                         if (error) {
                             throw new Error(`Falha ao limpar '${tbl}': ${error.message}`);
@@ -10405,7 +10764,514 @@ function copiarBookmarkletCelular() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+	// ========================================================
+	// CHAT EM TEMPO REAL (PARTE 1: CONEXÃO E PRESENÇA ONLINE)
+	// ========================================================
+	var chatPerfilAtual = "LAB";
+	var chatLojaAtivaConversa = "";
+	var mensagensChatNuvem = [];
+	var lojasOnlineMap = {};
+	var canalChatSupabase = null;
+	var canalPresencaChat = null;
+	
+	async function iniciarChatRealtimeSupabase(ehLoja) {
+		if (!dbSupabase) return;
+		chatPerfilAtual = ehLoja ? "LOJA" : "LAB";
+	
+		const selectChat = document.getElementById("selectLojaChatFlutuante");
+		if (selectChat && typeof listaLojasConfiguradas !== "undefined") {
+			selectChat.innerHTML = '<option value="">-- Selecione sua loja --</option>';
+			[...listaLojasConfiguradas]
+				.sort((a, b) => parseInt(a.num, 10) - parseInt(b.num, 10))
+				.forEach(l => {
+					const nomeCompleto = `${l.num} ${l.nome}`;
+					selectChat.add(new Option(nomeCompleto, nomeCompleto));
+				});
+	
+        let lojaTravada = localStorage.getItem("lojaChatTravadaLider") || "";
+        if (lojaTravada && ehLoja) {
+            const chaveUnlock = `chat_unlock_${lojaTravada}`;
+            const { data: cfgUnlock } = await dbSupabase
+                .from("configuracoes_sistema")
+                .select("valor")
+                .eq("chave", chaveUnlock)
+                .maybeSingle();
 
+            const ultimoUnlockAplicado = localStorage.getItem(`ultimo_${chaveUnlock}`) || "";
+            if (cfgUnlock && cfgUnlock.valor && cfgUnlock.valor !== ultimoUnlockAplicado) {
+                localStorage.setItem(`ultimo_${chaveUnlock}`, cfgUnlock.valor);
+                localStorage.removeItem("lojaChatTravadaLider");
+                lojaTravada = "";
+            }
+        }
+
+        if (lojaTravada && ehLoja) {
+            selectChat.value = lojaTravada;
+            selectChat.disabled = true;
+            chatLojaAtivaConversa = lojaTravada;
+            const cadeado = document.getElementById("chatIconeCadeadoLoja");
+            if (cadeado) cadeado.innerText = "🔒";
+        }
+
+	}
+	
+		await carregarHistoricoChatNuvem();
+		conectarCanaisRealtimeChat();
+		atualizarBadgeNaoLidasChat();
+		atualizarTelaChatPorPerfil();
+	}
+	
+	async function carregarHistoricoChatNuvem() {
+		if (!dbSupabase) return;
+	
+		let query = dbSupabase
+			.from("chat_mensagens")
+			.select("*")
+			.order("id", { ascending: false })
+			.limit(chatPerfilAtual === "LOJA" ? 50 : 200);
+	
+		if (chatPerfilAtual === "LOJA" && chatLojaAtivaConversa) {
+			query = query.eq("loja", chatLojaAtivaConversa);
+		} else if (chatPerfilAtual === "LOJA" && !chatLojaAtivaConversa) {
+			mensagensChatNuvem = [];
+			return;
+		}
+	
+		const { data, error } = await query;
+		if (!error && data) {
+			mensagensChatNuvem = data.reverse();
+		}
+	}
+	
+	function conectarCanaisRealtimeChat() {
+		if (!dbSupabase) return;
+		if (canalChatSupabase) dbSupabase.removeChannel(canalChatSupabase);
+		if (canalPresencaChat) dbSupabase.removeChannel(canalPresencaChat);
+	
+		canalChatSupabase = dbSupabase
+			.channel("chat_otica_lider_mensagens")
+			.on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_mensagens" }, (payload) => {
+				const nova = payload.new;
+				if (chatPerfilAtual === "LOJA" && nova.loja !== chatLojaAtivaConversa) return;
+	
+				const jaExisteIdx = mensagensChatNuvem.findIndex(m => m.id === nova.id);
+				if (jaExisteIdx === -1) {
+					mensagensChatNuvem.push(nova);
+				}
+	
+				const janelaAberta = document.getElementById("janelaChatFlutuante")?.style.display === "flex";
+				const naMesmaConversa = janelaAberta && (chatPerfilAtual === "LOJA" || chatLojaAtivaConversa === nova.loja);
+	
+				if (nova.remetente !== chatPerfilAtual && naMesmaConversa) {
+					marcarMensagensComoLidasChat(nova.loja);
+				}
+	
+				atualizarBadgeNaoLidasChat();
+				atualizarTelaChatPorPerfil();
+			})
+			.on("postgres_changes", { event: "UPDATE", schema: "public", table: "chat_mensagens" }, (payload) => {
+				const atualizada = payload.new;
+				const idx = mensagensChatNuvem.findIndex(m => m.id === atualizada.id);
+				if (idx !== -1) {
+					mensagensChatNuvem[idx] = atualizada;
+					atualizarBadgeNaoLidasChat();
+					if (document.getElementById("janelaChatFlutuante")?.style.display === "flex") {
+						renderizarMensagensChat();
+					}
+				}
+			})
+			.on("broadcast", { event: "destravar_loja" }, (payload) => {
+				const lojaAlvo = payload.payload?.loja;
+				if (chatPerfilAtual === "LOJA" && (!lojaAlvo || lojaAlvo === chatLojaAtivaConversa)) {
+					localStorage.removeItem("lojaChatTravadaLider");
+					chatLojaAtivaConversa = "";
+					const selectChat = document.getElementById("selectLojaChatFlutuante");
+					const cadeado = document.getElementById("chatIconeCadeadoLoja");
+					if (selectChat) {
+						selectChat.disabled = false;
+						selectChat.value = "";
+					}
+					if (cadeado) cadeado.innerText = "🔓";
+					atualizarTelaChatPorPerfil();
+					abrirModalAvisoSistema("Seletor Liberado", "O laboratório liberou a troca de loja no chat. Selecione sua filial correta.", "aviso");
+				}
+			})
+			.subscribe();
+	
+		const chavePresenca = chatPerfilAtual === "LAB" ? "LABORATORIO" : (chatLojaAtivaConversa || "LOJA_SEM_ID");
+		canalPresencaChat = dbSupabase.channel("chat_otica_lider_presenca", {
+			config: { presence: { key: chavePresenca } }
+		});
+	
+		canalPresencaChat
+			.on("presence", { event: "sync" }, () => {
+				const state = canalPresencaChat.presenceState();
+				lojasOnlineMap = {};
+				Object.keys(state).forEach(k => {
+					if (state[k] && state[k].length > 0) lojasOnlineMap[k] = true;
+				});
+				atualizarTelaChatPorPerfil();
+			})
+			.subscribe(async (status) => {
+				if (status === "SUBSCRIBED") {
+					await canalPresencaChat.track({ perfil: chatPerfilAtual, loja: chavePresenca, online_em: new Date().toISOString() });
+				}
+			});
+	}
+	// ========================================================
+	// CHAT EM TEMPO REAL (PARTE 2: CONTROLE DE LOJA E LEITURA)
+	// ========================================================
+	function confirmarEscolhaLojaChat(valorLoja) {
+		if (!valorLoja) return;
+		const selectChat = document.getElementById("selectLojaChatFlutuante");
+	
+		abrirModalConfirmacaoMalote(
+			`Confirma que este computador pertence à loja "${valorLoja}"?\n\nApós confirmar, o seletor ficará travado para evitar trocas acidentais.`,
+			async function() {
+				localStorage.setItem("lojaChatTravadaLider", valorLoja);
+				chatLojaAtivaConversa = valorLoja;
+				if (selectChat) selectChat.disabled = true;
+				const cadeado = document.getElementById("chatIconeCadeadoLoja");
+				if (cadeado) cadeado.innerText = "🔒";
+	
+				await carregarHistoricoChatNuvem();
+				conectarCanaisRealtimeChat();
+				atualizarBadgeNaoLidasChat();
+				atualizarTelaChatPorPerfil();
+			},
+			"Confirmar Filial",
+			"🔒"
+		);
+	}
+	
+	function destravarSeletorLojaRemoto() {
+		if (!chatLojaAtivaConversa || !dbSupabase) return;
+
+		const modal = document.getElementById("modalPinLiberarLojaLab");
+		const texto = document.getElementById("textoPinLiberarLojaLab");
+		const input = document.getElementById("inputPinLiberarLojaLab");
+
+		if (texto) texto.innerText = `Digite o PIN de autorização para liberar a troca de loja de "${chatLojaAtivaConversa}":`;
+		if (input) input.value = "";
+		if (modal) modal.style.display = "flex";
+		setTimeout(() => input?.focus(), 80);
+	}
+
+	function fecharModalPinLiberarLojaLab() {
+		const modal = document.getElementById("modalPinLiberarLojaLab");
+		if (modal) modal.style.display = "none";
+	}
+
+	async function confirmarDestravarLojaComPin() {
+		if (!chatLojaAtivaConversa || !dbSupabase) return;
+
+		const input = document.getElementById("inputPinLiberarLojaLab");
+		const btn = document.getElementById("btnConfirmarPinLab");
+		const pinDigitado = (input?.value || "").trim();
+
+		if (!pinDigitado) {
+			abrirModalAvisoSistema("Campo Vazio", "Digite o PIN antes de confirmar.", "aviso", () => input?.focus());
+			return;
+		}
+
+		if (btn) {
+			btn.disabled = true;
+			btn.innerText = "Verificando...";
+		}
+
+		try {
+			// Consulta o PIN direto no Supabase (não fica exposto no código HTML)
+			const { data, error } = await dbSupabase
+				.from("configuracoes_sistema")
+				.select("valor")
+				.eq("chave", "pin_liberar_loja_chat")
+				.maybeSingle();
+
+			if (error || !data || String(data.valor).trim() !== pinDigitado) {
+				fecharModalPinLiberarLojaLab();
+				abrirModalAvisoSistema("PIN Incorreto", "O código PIN informado está incorreto. Operação cancelada.", "erro");
+				return;
+			}
+
+			const chaveUnlock = `chat_unlock_${chatLojaAtivaConversa}`;
+			const timestampAgora = String(Date.now());
+
+			await dbSupabase
+				.from("configuracoes_sistema")
+				.upsert([{ chave: chaveUnlock, valor: timestampAgora }], { onConflict: "chave" });
+
+			if (canalChatSupabase) {
+				await canalChatSupabase.send({
+					type: "broadcast",
+					event: "destravar_loja",
+					payload: { loja: chatLojaAtivaConversa, ts: timestampAgora }
+				});
+			}
+
+			fecharModalPinLiberarLojaLab();
+			abrirModalAvisoSistema("Comando Enviado", `A troca de loja foi liberada para ${chatLojaAtivaConversa}!`, "sucesso");
+		} finally {
+			if (btn) {
+				btn.disabled = false;
+				btn.innerText = "Confirmar";
+			}
+		}
+	}
+	
+	function alternarJanelaChat() {
+		const janela = document.getElementById("janelaChatFlutuante");
+		if (!janela) return;
+	
+		if (janela.style.display === "flex") {
+			janela.style.display = "none";
+		} else {
+			janela.style.display = "flex";
+			if (chatPerfilAtual === "LOJA" && chatLojaAtivaConversa) {
+				marcarMensagensComoLidasChat(chatLojaAtivaConversa);
+			}
+			atualizarTelaChatPorPerfil();
+			setTimeout(() => document.getElementById("inputTextoMensagemChat")?.focus(), 100);
+		}
+	}
+
+	
+	async function marcarMensagensComoLidasChat(lojaNome) {
+		if (!dbSupabase || !lojaNome) return;
+		const remetenteOposto = chatPerfilAtual === "LAB" ? "LOJA" : "LAB";
+	
+		const naoLidas = mensagensChatNuvem.filter(m => m.loja === lojaNome && m.remetente === remetenteOposto && !m.lida);
+		if (naoLidas.length === 0) return;
+	
+		naoLidas.forEach(m => m.lida = true);
+		atualizarBadgeNaoLidasChat();
+	
+		await dbSupabase
+			.from("chat_mensagens")
+			.update({ lida: true })
+			.eq("loja", lojaNome)
+			.eq("remetente", remetenteOposto)
+			.eq("lida", false);
+	}
+	
+	function atualizarBadgeNaoLidasChat() {
+		const badge = document.getElementById("badgeChatNaoLidas");
+		if (!badge) return;
+	
+		const remetenteOposto = chatPerfilAtual === "LAB" ? "LOJA" : "LAB";
+		const total = mensagensChatNuvem.filter(m => m.remetente === remetenteOposto && !m.lida).length;
+	
+		if (total > 0) {
+			badge.innerText = total > 99 ? "99+" : total;
+			badge.style.display = "flex";
+		} else {
+			badge.style.display = "none";
+		}
+	}
+	// ========================================================
+	// CHAT EM TEMPO REAL (PARTE 3: TELAS, CHECKS E ENVIO)
+	// ========================================================
+	function atualizarTelaChatPorPerfil() {
+		const barraLoja = document.getElementById("chatBarraIdentificacaoLoja");
+		const barraControleLab = document.getElementById("chatBarraControleLab");
+		const listaLab = document.getElementById("chatContainerListaLab");
+		const areaMsg = document.getElementById("chatAreaMensagens");
+		const formEnvio = document.getElementById("formEnviarMensagemChat");
+		const btnVoltar = document.getElementById("btnVoltarListaLab");
+		const titulo = document.getElementById("chatTituloCabecalho");
+		const subtitulo = document.getElementById("chatSubtituloCabecalho");
+		const dotHeader = document.getElementById("chatDotOnlineHeader");
+	
+		if (chatPerfilAtual === "LOJA") {
+			barraLoja.style.display = "flex";
+			barraControleLab.style.display = "none";
+			listaLab.style.display = "none";
+			btnVoltar.style.display = "none";
+			areaMsg.style.display = "flex";
+			formEnvio.style.display = "flex";
+	
+			const labOnline = Boolean(lojasOnlineMap["LABORATORIO"]);
+			if (dotHeader) dotHeader.className = `chat-status-dot ${labOnline ? "online" : ""}`;
+			titulo.innerText = "💬 Laboratório Ótica Líder";
+			subtitulo.innerText = labOnline ? "Online agora" : "Offline no momento";
+			renderizarMensagensChat();
+		} else {
+			barraLoja.style.display = "none";
+			if (!chatLojaAtivaConversa) {
+				barraControleLab.style.display = "none";
+				listaLab.style.display = "block";
+				areaMsg.style.display = "none";
+				formEnvio.style.display = "none";
+				btnVoltar.style.display = "none";
+				if (dotHeader) dotHeader.className = "chat-status-dot online";
+				titulo.innerText = "💬 Atendimento às Lojas";
+				subtitulo.innerText = `${Object.keys(lojasOnlineMap).filter(k => k !== "LABORATORIO").length} loja(s) online`;
+				renderizarListaLojasParaLab();
+			} else {
+				barraControleLab.style.display = "flex";
+				listaLab.style.display = "none";
+				areaMsg.style.display = "flex";
+				formEnvio.style.display = "flex";
+				btnVoltar.style.display = "inline-block";
+	
+				const lojaOnline = Boolean(lojasOnlineMap[chatLojaAtivaConversa]);
+				if (dotHeader) dotHeader.className = `chat-status-dot ${lojaOnline ? "online" : ""}`;
+				titulo.innerText = `💬 ${chatLojaAtivaConversa}`;
+				subtitulo.innerText = lojaOnline ? "Loja Online" : "Loja Offline";
+				renderizarMensagensChat();
+			}
+		}
+	}
+	
+	function renderizarListaLojasParaLab() {
+		const container = document.getElementById("chatContainerListaLab");
+		if (!container) return;
+		container.innerHTML = "";
+	
+		const lojas = [...(listaLojasConfiguradas || [])].sort((a, b) => parseInt(a.num, 10) - parseInt(b.num, 10));
+		lojas.forEach(l => {
+			const nomeCompleto = `${l.num} ${l.nome}`;
+			const msgsDaLoja = mensagensChatNuvem.filter(m => m.loja === nomeCompleto);
+			const ultimaMsg = msgsDaLoja[msgsDaLoja.length - 1];
+			const naoLidas = msgsDaLoja.filter(m => m.remetente === "LOJA" && !m.lida).length;
+			const estaOnline = Boolean(lojasOnlineMap[nomeCompleto]);
+	
+			const div = document.createElement("div");
+			div.className = "chat-item-loja-lab";
+			div.innerHTML = `
+				<div style="overflow: hidden;">
+					<div style="font-size: 13px; font-weight: bold; color: #1a252f; display: flex; align-items: center; gap: 6px;">
+						<span class="chat-status-dot ${estaOnline ? "online" : ""}" title="${estaOnline ? "Online" : "Offline"}"></span>
+						<span>${nomeCompleto}</span>
+					</div>
+					<div style="font-size: 11px; color: #6c757d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 235px; margin-left: 15px;">
+						${ultimaMsg ? ultimaMsg.mensagem : "Nenhuma mensagem ainda"}
+					</div>
+				</div>
+				${naoLidas > 0 ? `<span style="background:#28a745; color:#fff; font-size:10px; font-weight:bold; padding:2px 7px; border-radius:10px;">${naoLidas}</span>` : ""}
+			`;
+			div.onclick = async function() {
+				chatLojaAtivaConversa = nomeCompleto;
+				await marcarMensagensComoLidasChat(nomeCompleto);
+				atualizarTelaChatPorPerfil();
+			};
+			container.appendChild(div);
+		});
+	}
+	
+	function voltarParaListaLojasLab() {
+		chatLojaAtivaConversa = "";
+		atualizarTelaChatPorPerfil();
+	}
+	
+	function formatarHoraMensagemChat(isoStr) {
+		if (!isoStr) return "";
+		const d = new Date(isoStr);
+		if (isNaN(d.getTime())) return "";
+		return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+	}
+	
+	function renderizarMensagensChat() {
+		const area = document.getElementById("chatAreaMensagens");
+		if (!area) return;
+		area.innerHTML = "";
+	
+		if (!chatLojaAtivaConversa) {
+			area.innerHTML = '<div style="text-align:center; color:#667781; font-size:12px; margin-top:40px;">👆 Selecione sua loja acima e confirme para iniciar o chat.</div>';
+			return;
+		}
+	
+		const filtradas = mensagensChatNuvem.filter(m => m.loja === chatLojaAtivaConversa);
+		if (filtradas.length === 0) {
+			area.innerHTML = '<div style="text-align:center; color:#667781; font-size:12px; margin-top:40px;">Nenhuma mensagem nesta conversa ainda.<br>Digite abaixo para iniciar!</div>';
+			return;
+		}
+	
+		filtradas.forEach(m => {
+			const ehMinha = m.remetente === chatPerfilAtual;
+			const bolha = document.createElement("div");
+			bolha.className = `chat-bolha ${ehMinha ? "enviada" : "recebida"}`;
+	
+			let iconeCheck = "";
+			if (ehMinha) {
+				if (m._enviando) {
+					iconeCheck = '<span class="chat-check-status enviando" title="Enviando...">🕒</span>';
+				} else if (m.lida) {
+					iconeCheck = '<span class="chat-check-status entregue" title="Lida">✓✓</span>';
+				} else {
+					iconeCheck = '<span class="chat-check-status enviado" title="Entregue ao servidor">✓</span>';
+				}
+			}
+	
+			bolha.innerHTML = `
+				${!ehMinha ? `<div class="chat-bolha-autor">${m.remetente === "LAB" ? "LABORATÓRIO" : m.loja}</div>` : ""}
+				<div>${m.mensagem}</div>
+				<div class="chat-bolha-rodape">
+					<span>${formatarHoraMensagemChat(m.criado_em)}</span>
+					${iconeCheck}
+				</div>
+			`;
+			area.appendChild(bolha);
+		});
+	
+		area.scrollTop = area.scrollHeight;
+	}
+	
+	async function enviarMensagemChatRealtime(e) {
+		e.preventDefault();
+		const input = document.getElementById("inputTextoMensagemChat");
+		const texto = (input?.value || "").trim();
+		if (!texto) return;
+	
+		if (!chatLojaAtivaConversa) {
+			abrirModalAvisoSistema("Selecione a Loja", "Selecione e confirme sua loja antes de enviar uma mensagem!", "aviso");
+			return;
+		}
+	
+		if (!dbSupabase || !navigator.onLine) {
+			abrirModalAvisoSistema("Sem Internet", "Você está sem conexão com a internet no momento. Aguarde o sinal voltar para enviar.", "erro");
+			return;
+		}
+	
+		const tempId = "temp_" + Date.now();
+		const msgTemporaria = {
+			id: tempId,
+			loja: chatLojaAtivaConversa,
+			remetente: chatPerfilAtual,
+			mensagem: texto,
+			lida: false,
+			criado_em: new Date().toISOString(),
+			_enviando: true
+		};
+	
+		mensagensChatNuvem.push(msgTemporaria);
+		input.value = "";
+		renderizarMensagensChat();
+	
+		const { data, error } = await dbSupabase
+			.from("chat_mensagens")
+			.insert([{
+				loja: chatLojaAtivaConversa,
+				remetente: chatPerfilAtual,
+				mensagem: texto,
+				lida: false
+			}])
+			.select()
+			.single();
+	
+		const idxTemp = mensagensChatNuvem.findIndex(m => m.id === tempId);
+		if (error) {
+			if (idxTemp !== -1) mensagensChatNuvem.splice(idxTemp, 1);
+			renderizarMensagensChat();
+			abrirModalAvisoSistema("Falha no Envio", "A internet oscilou e a mensagem não foi entregue: " + error.message, "erro");
+		} else if (data) {
+			if (idxTemp !== -1) {
+				mensagensChatNuvem[idxTemp] = data;
+			}
+			renderizarMensagensChat();
+		}
+	}
+	
+	
 
 </script>	
 <script>
