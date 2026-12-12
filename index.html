@@ -1687,6 +1687,11 @@
             <span class="nav-icon">🗂️</span>
             <span class="nav-label">Talão Recebidos</span>
         </button>
+		<button type="button" class="tab-btn" data-tab="taloes_enviados_loja" onclick="alternarAba('taloes_enviados_loja')" style="display: none;">
+            <span class="nav-icon">📤</span>
+            <span class="nav-label">Talões Enviados</span>
+        </button>
+
     </div>
 
     <div class="sidebar-footer">
@@ -1792,6 +1797,12 @@
                 <div class="dash-card-title">Talão Recebidos</div>
                 <div class="dash-card-desc">Recebimento de talões das lojas e cópia rápida para integração Braslab.</div>
             </div>
+			<div class="dash-card" data-card-tab="taloes_enviados_loja" onclick="alternarAba('taloes_enviados_loja')" style="border-top-color: #20c997; display: none;">
+                <div class="dash-card-icon">📤</div>
+                <div class="dash-card-title">Talões Enviados</div>
+                <div class="dash-card-desc">Acompanhe os talões enviados por sua loja ao laboratório e o status de atendimento.</div>
+            </div>
+
         </div>
     </div>
 </div>
@@ -2908,8 +2919,71 @@
         </div>
     </div>
 
+    <!-- ABA EXCLUSIVA DAS LOJAS: TALÕES ENVIADOS -->
+    <div id="taloes_enviados_loja" class="tab-content">
+        <div class="container-planilha">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccc; padding-bottom: 8px; margin-bottom: 15px;">
+                <h2 style="margin: 0; color: #333; font-size: 20px;">📤 Talões Enviados ao Laboratório</h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="contadorTaloesEnviadosLoja" style="font-size: 12px; font-weight: bold; color: #0056b3;">0 talões</span>
+                    <span style="font-size: 12px; font-weight: bold; color: #155724;">☁️ Sincronizado</span>
+                </div>
+            </div>
 
-	
+            <!-- Barra de Identificação e Trava da Loja (Sincronizada com o Chat) -->
+            <div style="background: #fff8e1; border: 1px solid #ffeeba; padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span id="iconeCadeadoAbaEnviados" style="font-size: 18px;">🔓</span>
+                <label for="selectLojaAbaEnviados" style="font-size: 13px; font-weight: bold; color: #856404;">Filial desta Máquina:</label>
+                <select id="selectLojaAbaEnviados" onchange="confirmarEscolhaLojaUnificada(this.value)" style="font-size: 13px; font-weight: bold; border: 1px solid #ced4da; padding: 6px 10px; border-radius: 5px; background: white; cursor: pointer; min-width: 240px;">
+                    <option value="">-- Selecione sua loja para visualizar --</option>
+                </select>
+                <span id="avisoTravaLojaEnviados" style="font-size: 12px; color: #666;">Selecione e confirme sua filial para carregar os talões enviados.</span>
+            </div>
+
+            <!-- Filtros por Data e OS/Cliente -->
+            <div style="background: #f1f3f5; padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; border: 1px solid #dee2e6;">
+                <div style="display: flex; flex-direction: column; width: 135px;">
+                    <label style="font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #495057;">📅 Data Inicial:</label>
+                    <input type="date" id="filtroEnviadosLojaDataIni" onchange="carregarTaloesEnviadosDaLoja()" style="padding: 6px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px;">
+                </div>
+                <div style="display: flex; flex-direction: column; width: 135px;">
+                    <label style="font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #495057;">📅 Data Final:</label>
+                    <input type="date" id="filtroEnviadosLojaDataFim" onchange="carregarTaloesEnviadosDaLoja()" style="padding: 6px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px;">
+                </div>
+                <div style="display: flex; flex-direction: column; width: 200px;">
+                    <label style="font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #495057;">🔎 Buscar Nº OS ou Cliente:</label>
+                    <input type="text" id="filtroEnviadosLojaBusca" placeholder="Digite a OS ou cliente..." oninput="filtrarTabelaTaloesEnviadosLoja()" style="padding: 7px 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; outline: none;">
+                </div>
+                <button type="button" onclick="carregarTaloesEnviadosDaLoja()" class="btn-submit" style="height: 35px; padding: 0 16px; font-size: 12px;">🔄 Atualizar Lista</button>
+            </div>
+
+            <!-- Tabela de Talões Enviados -->
+            <div class="table-container">
+                <table id="tabelaTaloesEnviadosLoja">
+                    <thead>
+                        <tr>
+                            <th>DATA / HORA</th>
+                            <th>Nº OS</th>
+                            <th>CLIENTE</th>
+                            <th>CÓD. WEB / LENTE</th>
+                            <th>SOLICITANTE</th>
+                            <th>STATUS NO LAB</th>
+                            <th style="width: 85px;">AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaTaloesEnviadosLojaBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #666; font-style: italic; padding: 20px;">
+                                🔒 Selecione sua loja acima para visualizar os talões enviados.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
     <!-- MODAL DE PESQUISA DA PLANILHA -->
     <div id="modalPesquisa" class="modal-overlay" onclick="fecharModalAoClicarFora(event, 'modalPesquisa')">
         <div class="modal-box">
@@ -3318,6 +3392,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (card) card.style.display = ehLoja ? "none" : "flex";
         });
 
+        const btnEnviadosLoja = document.querySelector('.tab-btn[data-tab="taloes_enviados_loja"]');
+        if (btnEnviadosLoja) btnEnviadosLoja.style.display = ehLoja ? "flex" : "none";
+        const cardEnviadosLoja = document.querySelector('.dash-card[data-card-tab="taloes_enviados_loja"]');
+        if (cardEnviadosLoja) cardEnviadosLoja.style.display = ehLoja ? "flex" : "none";
+		
+		const barraAtalhosExternos = document.querySelector('.atalhos-externos-bar');
+        if (barraAtalhosExternos) barraAtalhosExternos.style.display = ehLoja ? "none" : "flex";
+
+
         const btnBraslab = document.getElementById("btnCopiarBraslab");
         if (btnBraslab) btnBraslab.style.display = ehLoja ? "none" : "inline-flex";
 
@@ -3539,20 +3622,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
     }
 
-
     function preencherLenteTalaoPorCodigo(campoDisparador, valor) {
         valor = String(valor || "").trim();
         var campoWeb = document.getElementById("campoCodWebTalao");
         var campoProd = document.getElementById("campoProdutoTalao");
         if (valor === "") return false;
-		
-		// Se o campo Produto já está preenchido com dois códigos não sobrescreve ao sair com o mouse
+
+        // Se o campo Produto já está preenchido com dois códigos formatados não sobrescreve ao sair
         if (campoDisparador === "produto" && (valor.match(/-\s*\(\s*[^)]+\s*\)/g) || []).length >= 2) {
             return false;
-        }
-
-        if (campoDisparador === "produto" && valor.includes(" - ( ")) {
-            valor = valor.split(" - ( ")[1].replace(" )", "").trim();
         }
 
         // Suporte para dois códigos separados por hífen no Cód. WEB (ex: 9143-12030)
@@ -3568,6 +3646,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                     campoProd.value = prod2
                         ? prod1.descricao + " - ( " + prod1.codigo + " ) - ( " + prod2.codigo + " )"
                         : prod1.descricao + " - ( " + prod1.codigo + " )";
+                    return true;
+                }
+            }
+        }
+
+        // Suporte para dois códigos separados por hífen no campo Produto (ex: 22213058-24708518)
+        if (campoDisparador === "produto" && !valor.includes(" - ( ") && valor.includes("-")) {
+            var partesProd = valor.split("-").map(c => c.trim()).filter(c => c !== "");
+            if (partesProd.length >= 2) {
+                var lente1 = bancoDadosProdutos.find(p => String(p.codigo).trim() === partesProd[0]);
+                var lente2 = bancoDadosProdutos.find(p => String(p.codigo).trim() === partesProd[1]);
+
+                if (lente1) {
+                    fornecedorAtualTalao = (lente1.fornecedor || "BRASLAB").toUpperCase();
+                    var web1 = String(lente1.cod_web || "").trim();
+                    var web2 = lente2 ? String(lente2.cod_web || "").trim() : "";
+
+                    campoWeb.value = (web1 && web2) ? (web1 + "-" + web2) : (web1 || web2);
+                    campoProd.value = lente2
+                        ? lente1.descricao + " - ( " + lente1.codigo + " ) - ( " + lente2.codigo + " )"
+                        : lente1.descricao + " - ( " + lente1.codigo + " )";
                     return true;
                 }
             }
@@ -3591,6 +3690,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         return false;
     }
+
 
     function buscarLenteTalaoAoSair(campoDisparador, valor) {
         preencherLenteTalaoPorCodigo(campoDisparador, valor);
@@ -3801,6 +3901,8 @@ function renderizarListaServicosNoModalTalao(dados) {
             if (campoOsMalote) campoOsMalote.focus();
         } else if (tabId === 'talao_recebidos') {
             if (typeof carregarTaloesRecebidos === 'function') carregarTaloesRecebidos();
+        } else if (tabId === 'taloes_enviados_loja') {
+            if (typeof sincronizarSeletorAbaTaloesEnviados === 'function') sincronizarSeletorAbaTaloesEnviados();
         }
 
     }
@@ -5798,7 +5900,7 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
         });
     });
 	
-	    // ========================================================
+    // ========================================================
     // REGRA ÓPTICA AUTOMÁTICA: CALCULA GRAU DE PERTO PELA ADIÇÃO
     // ========================================================
     function calcularGrauPertoPorOlho(olho) {
@@ -5807,13 +5909,20 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
         const elEixoLonge = document.getElementById(`longe_${olho}_eixo`);
         const elAdiLonge = document.getElementById(`longe_${olho}_adi`);
 
+        const olhoOposto = olho === "od" ? "oe" : "od";
+        const elAdiOposto = document.getElementById(`longe_${olhoOposto}_adi`);
+
         const elEsfPerto = document.getElementById(`perto_${olho}_esf`);
         const elCilPerto = document.getElementById(`perto_${olho}_cil`);
         const elEixoPerto = document.getElementById(`perto_${olho}_eixo`);
 
-        if (!elAdiLonge || !elEsfPerto) return;
+        if (!elEsfPerto) return;
 
-        const txtAdi = elAdiLonge.value.trim().replace(',', '.');
+        // Se o próprio olho não tem adição, aproveita a adição do outro olho (caso preenchida)
+        const txtAdiPropria = (elAdiLonge?.value || "").trim().replace(',', '.');
+        const txtAdiOposta = (elAdiOposto?.value || "").trim().replace(',', '.');
+        const txtAdi = txtAdiPropria !== "" ? txtAdiPropria : txtAdiOposta;
+
         if (txtAdi === "") {
             elEsfPerto.value = "";
             if (elCilPerto) elCilPerto.value = "";
@@ -5834,7 +5943,7 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
 
         // Repete Cilíndrico e Eixo de Longe no campo de Perto, se houver
         if (elCilPerto) elCilPerto.value = elCilLonge ? elCilLonge.value.trim() : "";
-		aplicarCorGrauTalao(elEsfPerto);
+        aplicarCorGrauTalao(elEsfPerto);
         aplicarCorGrauTalao(elCilPerto);
 
         if (elEixoPerto) elEixoPerto.value = elEixoLonge ? elEixoLonge.value.trim() : "";
@@ -5844,10 +5953,14 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
         ["esf", "cil", "eixo", "adi"].forEach(campo => {
             const input = document.getElementById(`longe_${olho}_${campo}`);
             if (input) {
-                input.addEventListener("blur", () => calcularGrauPertoPorOlho(olho));
+                input.addEventListener("blur", () => {
+                    calcularGrauPertoPorOlho("od");
+                    calcularGrauPertoPorOlho("oe");
+                });
             }
         });
     });
+
 
     // ========================================================
     // DROPDOWN PERSONALIZADO DO CAMPO ÓPTICA (ANTI-BUG CHROME)
@@ -8448,7 +8561,7 @@ function limparBancoDadosCadastro() {
     async function enviarDadosCapaMaloteNuvem() {
         var linhas = document.querySelectorAll("#corpoTabelaMalote tr");
         if (linhas.length === 0) {
-            abrirModalAvisoSistema("Atenção", "A tabela está vazia! Adicione pelo menos uma OS antes de enviar os dados.", "aviso");
+            abrirModalAvisoSistema("Atenção", "A tabela está vazia! Adicione pelo menos uma OS antes de enviar ao Laboratório.", "aviso");
             document.getElementById("malote_os").focus();
             return;
         }
@@ -9286,8 +9399,16 @@ function limparBancoDadosCadastro() {
 
 
             const tdStatus = tr.insertCell(7);
-            const ehVerde = item.status === "Copiado" || item.status === "Aberto";
-            tdStatus.innerHTML = `<span style="background:${ehVerde ? '#d4edda' : '#fff3cd'}; color:${ehVerde ? '#155724' : '#856404'}; padding:3px 8px; border-radius:10px; font-weight:bold; font-size:11px;">${item.status || 'Pendente'}</span>`;
+            const statusAtual = item.status || "Pendente";
+            const coresPillLab = {
+                "Pendente": "background:#fff3cd; color:#856404;",
+                "Aberto": "background:#d4edda; color:#155724;",
+                "Copiado": "background:#d4edda; color:#155724;",
+                "Aguardando Loja": "background:#cce5ff; color:#004085;",
+                "Devolvido": "background:#f8d7da; color:#721c24;"
+            };
+            const estiloPill = coresPillLab[statusAtual] || coresPillLab["Pendente"];
+            tdStatus.innerHTML = `<span onclick="abrirMenuStatusTalaoLab(event, ${item.id}, this)" title="Clique para alterar o status" style="${estiloPill} padding:3px 8px; border-radius:10px; font-weight:bold; font-size:11px; cursor:pointer; display:inline-block; user-select:none;">${statusAtual}</span>`;
 
             const tdAcoes = tr.insertCell(8);
             tdAcoes.style.whiteSpace = "nowrap";
@@ -9297,6 +9418,101 @@ function limparBancoDadosCadastro() {
             `;
 
         });
+    }
+	
+	    function abrirMenuStatusTalaoLab(event, idRegistro, spanEl) {
+        event.stopPropagation();
+
+        // Fecha menu anterior se já estiver aberto
+        const menuAntigo = document.getElementById("menuFlutuanteStatusLab");
+        if (menuAntigo) menuAntigo.remove();
+
+        const opcoes = [
+            { valor: "Pendente", bg: "#fff3cd", color: "#856404" },
+            { valor: "Aberto", bg: "#d4edda", color: "#155724" },
+            { valor: "Aguardando Loja", bg: "#cce5ff", color: "#004085" },
+            { valor: "Devolvido", bg: "#f8d7da", color: "#721c24" }
+        ];
+
+        const menu = document.createElement("div");
+        menu.id = "menuFlutuanteStatusLab";
+        const rect = spanEl.getBoundingClientRect();
+
+        menu.style.cssText = `
+            position: fixed;
+            top: ${rect.bottom + 4}px;
+            left: ${rect.left + (rect.width / 2)}px;
+            transform: translateX(-50%);
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 999999;
+            min-width: 135px;
+        `;
+
+        opcoes.forEach(op => {
+            const btnOp = document.createElement("div");
+            btnOp.innerText = op.valor;
+            btnOp.style.cssText = `
+                background: ${op.bg};
+                color: ${op.color};
+                padding: 4px 10px;
+                border-radius: 10px;
+                font-size: 11px;
+                font-weight: bold;
+                text-align: center;
+                cursor: pointer;
+                transition: transform 0.1s ease;
+            `;
+            btnOp.onmouseenter = () => { btnOp.style.transform = "scale(1.04)"; };
+            btnOp.onmouseleave = () => { btnOp.style.transform = "scale(1)"; };
+            btnOp.onclick = async function(e) {
+                e.stopPropagation();
+                menu.remove();
+                await salvarNovoStatusTalaoLab(idRegistro, op.valor, spanEl, op.bg, op.color);
+            };
+            menu.appendChild(btnOp);
+        });
+
+        document.body.appendChild(menu);
+
+        // Fecha se clicar em qualquer lugar fora
+        setTimeout(() => {
+            document.addEventListener("click", function fecharMenuFora() {
+                const m = document.getElementById("menuFlutuanteStatusLab");
+                if (m) m.remove();
+                document.removeEventListener("click", fecharMenuFora);
+            }, { once: true });
+        }, 10);
+    }
+
+    async function salvarNovoStatusTalaoLab(idRegistro, novoStatus, spanEl, bg, color) {
+        if (!dbSupabase) return;
+
+        const { error } = await dbSupabase
+            .from("taloes_enviados")
+            .update({ status: novoStatus })
+            .eq("id", idRegistro);
+
+        if (error) {
+            abrirModalAvisoSistema("Erro ao Atualizar", "Não foi possível alterar o status: " + error.message, "erro");
+            return;
+        }
+
+        if (spanEl) {
+            spanEl.innerText = novoStatus;
+            spanEl.style.backgroundColor = bg;
+            spanEl.style.color = color;
+        }
+
+        const itemCache = listaTaloesRecebidosCache.find(x => x.id === idRegistro);
+        if (itemCache) itemCache.status = novoStatus;
+        mostrarToastCopiado(`Status: ${novoStatus}`);
     }
 
 
@@ -9415,9 +9631,12 @@ function limparBancoDadosCadastro() {
 
         alternarAba("talao");
         aplicarPrefixoLojaNaOSTalao();
-		calcularDiametroMinimoLente();
+        calcularDiametroMinimoLente();
+        calcularGrauPertoPorOlho("od");
+        calcularGrauPertoPorOlho("oe");
         mostrarToastCopiado("Talão Carregado!");
         document.querySelectorAll('#talao .format-grau').forEach(aplicarCorGrauTalao);
+
     }
 
 
@@ -11271,6 +11490,236 @@ function copiarBookmarkletCelular() {
 		}
 	}
 	
+    // ========================================================
+    // ABA EXCLUSIVA DA LOJA: TALÕES ENVIADOS (PARTE 1/2)
+    // ========================================================
+    var listaTaloesEnviadosLojaCache = [];
+
+    function sincronizarSeletorAbaTaloesEnviados() {
+        const selAba = document.getElementById("selectLojaAbaEnviados");
+        const cadeado = document.getElementById("iconeCadeadoAbaEnviados");
+        const aviso = document.getElementById("avisoTravaLojaEnviados");
+        const dataIni = document.getElementById("filtroEnviadosLojaDataIni");
+        const dataFim = document.getElementById("filtroEnviadosLojaDataFim");
+
+        if (dataIni && !dataIni.value) dataIni.value = obterDataBrasilia();
+        if (dataFim && !dataFim.value) dataFim.value = obterDataBrasilia();
+
+        if (selAba && typeof listaLojasConfiguradas !== "undefined") {
+            selAba.innerHTML = '<option value="">-- Selecione sua loja para visualizar --</option>';
+            [...listaLojasConfiguradas]
+                .sort((a, b) => parseInt(a.num, 10) - parseInt(b.num, 10))
+                .forEach(l => {
+                    const nomeCompleto = `${l.num} ${l.nome}`;
+                    selAba.add(new Option(nomeCompleto, nomeCompleto));
+                });
+        }
+
+        const lojaTravada = localStorage.getItem("lojaChatTravadaLider") || chatLojaAtivaConversa || "";
+        if (lojaTravada && selAba) {
+            selAba.value = lojaTravada;
+            selAba.disabled = true;
+            if (cadeado) cadeado.innerText = "🔒";
+            if (aviso) aviso.innerText = "Filial travada nesta máquina (apenas o laboratório pode liberar troca).";
+            carregarTaloesEnviadosDaLoja();
+        } else if (selAba) {
+            selAba.disabled = false;
+            selAba.value = "";
+            if (cadeado) cadeado.innerText = "🔓";
+            if (aviso) aviso.innerText = "Selecione e confirme sua filial para carregar os talões enviados.";
+        }
+    }
+
+    function confirmarEscolhaLojaUnificada(valorLoja) {
+        if (!valorLoja) return;
+        abrirModalConfirmacaoMalote(
+            `Confirma que este computador pertence à loja "${valorLoja}"?\n\nApós confirmar, o seletor ficará travado tanto aqui quanto no Chat para evitar trocas acidentais.`,
+            async function() {
+                localStorage.setItem("lojaChatTravadaLider", valorLoja);
+                localStorage.setItem("ultimaLojaTalaoLider", valorLoja);
+                chatLojaAtivaConversa = valorLoja;
+
+                const selectChat = document.getElementById("selectLojaChatFlutuante");
+                const cadeadoChat = document.getElementById("chatIconeCadeadoLoja");
+                if (selectChat) { selectChat.value = valorLoja; selectChat.disabled = true; }
+                if (cadeadoChat) cadeadoChat.innerText = "🔒";
+
+                const campoOpticaTalao = document.getElementById("talao_optica");
+                if (campoOpticaTalao && !campoOpticaTalao.value) campoOpticaTalao.value = valorLoja;
+
+                await carregarHistoricoChatNuvem();
+                conectarCanaisRealtimeChat();
+                atualizarBadgeNaoLidasChat();
+                atualizarTelaChatPorPerfil();
+                sincronizarSeletorAbaTaloesEnviados();
+            },
+            "Confirmar Filial",
+            "🔒"
+        );
+    }
+
+    async function carregarTaloesEnviadosDaLoja() {
+        const tbody = document.getElementById("tabelaTaloesEnviadosLojaBody");
+        const contador = document.getElementById("contadorTaloesEnviadosLoja");
+        const lojaTravada = localStorage.getItem("lojaChatTravadaLider") || chatLojaAtivaConversa || "";
+
+        if (!lojaTravada || !dbSupabase) {
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#666; font-style:italic; padding:20px;">🔒 Selecione sua loja acima para visualizar os talões enviados.</td></tr>';
+            if (contador) contador.innerText = "0 talões";
+            return;
+        }
+
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Buscando talões enviados da loja...</td></tr>';
+
+        const dataIni = document.getElementById("filtroEnviadosLojaDataIni")?.value || obterDataBrasilia();
+        const dataFim = document.getElementById("filtroEnviadosLojaDataFim")?.value || obterDataBrasilia();
+        const numLoja = lojaTravada.split(" ")[0].trim();
+
+        const { data, error } = await dbSupabase
+            .from("taloes_enviados")
+            .select("id, loja, os, cliente, cod_web, produto, data, criado_em, status, solicitante:dados_json->camposTexto->>talao_solicitante")
+            .gte("data", dataIni)
+            .lte("data", dataFim)
+            .or(`loja.eq."${lojaTravada}",loja.ilike.${numLoja} %`)
+            .order("id", { ascending: false });
+
+        if (error) {
+            if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
+            return;
+        }
+
+        listaTaloesEnviadosLojaCache = data || [];
+        renderizarTabelaTaloesEnviadosLoja(listaTaloesEnviadosLojaCache);
+        filtrarTabelaTaloesEnviadosLoja();
+    }
+    // ========================================================
+    // ABA EXCLUSIVA DA LOJA: TALÕES ENVIADOS (PARTE 2/2)
+    // ========================================================
+    function renderizarTabelaTaloesEnviadosLoja(lista) {
+        const tbody = document.getElementById("tabelaTaloesEnviadosLojaBody");
+        const contador = document.getElementById("contadorTaloesEnviadosLoja");
+        if (!tbody) return;
+
+        if (contador) contador.innerText = lista.length === 1 ? "1 talão enviado" : `${lista.length} talões enviados`;
+        tbody.innerHTML = "";
+
+        if (lista.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#666; font-style:italic; padding:20px;">Nenhum talão enviado por esta loja no período selecionado.</td></tr>';
+            return;
+        }
+
+        lista.forEach(item => {
+            const tr = tbody.insertRow();
+            tr.setAttribute("data-os", item.os || "");
+            tr.setAttribute("data-cliente", item.cliente || "");
+
+            const tdData = tr.insertCell(0);
+            tdData.innerText = item.criado_em || item.data || "-";
+            tdData.style.whiteSpace = "nowrap";
+
+            const tdOs = tr.insertCell(1);
+            tdOs.innerHTML = `<b>${item.os || "-"}</b>`;
+            tdOs.style.whiteSpace = "nowrap";
+
+            tr.insertCell(2).innerText = item.cliente || "-";
+            tr.insertCell(3).innerText = item.cod_web ? `[${item.cod_web}] ${item.produto || ""}` : (item.produto || "-");
+
+            const tdSol = tr.insertCell(4);
+            tdSol.innerText = (item.solicitante || "-").toUpperCase();
+            tdSol.style.whiteSpace = "nowrap";
+
+            const tdStatus = tr.insertCell(5);
+            tdStatus.style.whiteSpace = "nowrap";
+            const statusLoja = item.status || "Pendente";
+            const ehAtendido = statusLoja === "Copiado" || statusLoja === "Aberto";
+
+            let badgeHtml = `<span style="background:#fff3cd; color:#856404; padding:3px 7px; border-radius:10px; font-weight:bold; font-size:10.5px; white-space:nowrap; display:inline-block;">⏳ Enviado, Aguardando Lab</span>`;
+            if (ehAtendido) {
+                badgeHtml = `<span style="background:#d4edda; color:#155724; padding:3px 7px; border-radius:10px; font-weight:bold; font-size:10.5px; white-space:nowrap; display:inline-block;">✅ Pedido feito no Lab</span>`;
+            } else if (statusLoja === "Aguardando Loja") {
+                badgeHtml = `<span style="background:#cce5ff; color:#004085; padding:3px 7px; border-radius:10px; font-weight:bold; font-size:10.5px; white-space:nowrap; display:inline-block;">🔵 Lab aguarda retorno</span>`;
+            } else if (statusLoja === "Devolvido") {
+                badgeHtml = `<span style="background:#f8d7da; color:#721c24; padding:3px 7px; border-radius:10px; font-weight:bold; font-size:10.5px; white-space:nowrap; display:inline-block;">↩️ Devolvido pelo Lab</span>`;
+            }
+            tdStatus.innerHTML = badgeHtml;
+
+
+            const tdAcoes = tr.insertCell(6);
+            tdAcoes.style.whiteSpace = "nowrap";
+            if (ehAtendido) {
+                tdAcoes.innerHTML = `<button type="button" disabled style="background:#adb5bd; color:#fff; padding:4px 8px; font-size:11px; border-radius:4px; cursor:not-allowed;" title="Este talão já foi aberto pelo laboratório e está travado">🔒 Travado</button>`;
+            } else {
+                tdAcoes.innerHTML = `<button type="button" onclick="abrirTalaoEnviadoNaTelaLoja(${item.id})" style="background:#0056b3; color:#fff; padding:4px 9px; font-size:11px; border-radius:4px;" title="Visualizar / Corrigir no Talão de Pedidos">📝Abrir</button>`;
+            }
+
+        });
+    }
+
+    function filtrarTabelaTaloesEnviadosLoja() {
+        const termo = removerAcentosTexto(document.getElementById("filtroEnviadosLojaBusca")?.value);
+        const linhas = document.querySelectorAll("#tabelaTaloesEnviadosLojaBody tr[data-os]");
+        let visiveis = 0;
+
+        linhas.forEach(tr => {
+            const os = removerAcentosTexto(tr.getAttribute("data-os"));
+            const cli = removerAcentosTexto(tr.getAttribute("data-cliente"));
+            if (!termo || os.includes(termo) || cli.includes(termo)) {
+                tr.style.display = "";
+                visiveis++;
+            } else {
+                tr.style.display = "none";
+            }
+        });
+
+        const contador = document.getElementById("contadorTaloesEnviadosLoja");
+        if (contador) contador.innerText = visiveis === 1 ? "1 talão enviado" : `${visiveis} talões enviados`;
+    }
+
+    async function abrirTalaoEnviadoNaTelaLoja(idRegistro) {
+        if (!dbSupabase) return;
+        const { data, error } = await dbSupabase
+            .from("taloes_enviados")
+            .select("dados_json")
+            .eq("id", idRegistro)
+            .single();
+
+        if (error || !data?.dados_json) {
+            abrirModalAvisoSistema("Erro", "Não foi possível carregar os dados deste talão.", "erro");
+            return;
+        }
+
+        const { camposTexto = {}, checkboxes = {}, pacoteBraslab = {} } = data.dados_json;
+        document.querySelectorAll("#talao input[type='text'], #talao input[type='date'], #talao select").forEach(el => {
+            if (el.id) el.value = camposTexto[el.id] || "";
+        });
+
+        const grupoSalvo = data.dados_json.grupoFormasAtivo || "padrao";
+        if (typeof alternarGrupoFormasTalao === "function") alternarGrupoFormasTalao(grupoSalvo);
+        document.querySelectorAll("#talao input[type='checkbox'], #talao input[type='radio']").forEach(chk => {
+            if (chk.id) chk.checked = Boolean(checkboxes[chk.id]);
+        });
+
+        const vcaSalvo = data.dados_json.arquivoVCA || pacoteBraslab.arquivoVCA || null;
+        if (typeof limparArquivoVCATalao === "function") limparArquivoVCATalao();
+        if (vcaSalvo && vcaSalvo.conteudo && typeof desenharContornoVCATalao === "function") {
+            window.arquivoVCATalaoAtual = vcaSalvo;
+            desenharContornoVCATalao(vcaSalvo.conteudo, document.getElementById("med_p")?.value || "");
+            const tarjaOculos = document.getElementById("tarjaVcaOculos");
+            if (tarjaOculos) {
+                tarjaOculos.dataset.textoOriginal = "✅Arquivo: " + (vcaSalvo.nome || "arquivo.vca");
+                tarjaOculos.innerText = tarjaOculos.dataset.textoOriginal;
+                tarjaOculos.style.display = "block";
+            }
+        }
+
+        alternarAba("talao");
+        calcularDiametroMinimoLente();
+        calcularGrauPertoPorOlho("od");
+        calcularGrauPertoPorOlho("oe");
+        document.querySelectorAll('#talao .format-grau').forEach(aplicarCorGrauTalao);
+        mostrarToastCopiado("Talão Carregado!");
+    }
+
 	
 
 </script>	
