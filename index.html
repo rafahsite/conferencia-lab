@@ -8431,7 +8431,7 @@ function limparBancoDadosCadastro() {
 
     var acaoOkConfirmacaoMalote = null;
 
-    function abrirModalConfirmacaoMalote(mensagem, onOk, titulo = "Confirmar Exclusão", icone = "🗑️") {
+    function abrirModalConfirmacaoMalote(mensagem, onOk, titulo = "Confirmar Exclusão", icone = "🗑️", textoBotaoOk = "OK") {
         var modal = document.getElementById("modalConfirmacaoMalote");
         var elIcone = document.getElementById("iconeConfirmacaoMalote");
         var elTitulo = document.getElementById("tituloConfirmacaoMalote");
@@ -8442,6 +8442,7 @@ function limparBancoDadosCadastro() {
         acaoOkConfirmacaoMalote = onOk || null;
         if (elIcone) elIcone.innerText = icone;
         if (elTitulo) elTitulo.innerText = titulo;
+        if (btnOk) btnOk.innerText = textoBotaoOk;
         elTexto.innerText = mensagem;
 
         modal.style.display = "flex";
@@ -9229,9 +9230,10 @@ function limparBancoDadosCadastro() {
     }
 
     async function enviarTalao() {
-        const osVal = (document.getElementById("talao_os_input")?.value || "").trim();
+        const osVal = (document.getElementById("talao_os_input")?.value || "").trim().toUpperCase();
         const lojaVal = (document.getElementById("talao_optica")?.value || document.getElementById("talao_cod")?.value || "").trim().toUpperCase();
         const clienteVal = (document.getElementById("talao_nome_cliente_pedido")?.value || "").trim().toUpperCase();
+        const dataTalao = document.getElementById("data-atual")?.value || obterDataBrasilia();
 
         if (!osVal) {
             abrirModalAvisoSistema("Campo Obrigatório", "Preencha o campo 'Sua O.S.' antes de enviar o talão!", "aviso");
@@ -9246,8 +9248,18 @@ function limparBancoDadosCadastro() {
         const btn = document.getElementById("btnEnviarTalao");
         const btnLateral = document.getElementById("btnEnviarTalaoLateral");
 
-        if (btn) { btn.disabled = true; btn.innerText = "⏳ Enviando..."; }
-        if (btnLateral) { btnLateral.disabled = true; btnLateral.innerHTML = "<span>⏳</span> Enviando..."; }
+        const definirCarregando = (carregando) => {
+            if (btn) {
+                btn.disabled = carregando;
+                btn.innerText = carregando ? "⏳ Verificando..." : "📤 Enviar Talão";
+            }
+            if (btnLateral) {
+                btnLateral.disabled = carregando;
+                btnLateral.innerHTML = carregando ? "<span>⏳</span> Verificando..." : "<span>📤</span> Enviar Talão";
+            }
+        };
+
+        definirCarregando(true);
 
         try {
             const payload = {
@@ -9256,21 +9268,88 @@ function limparBancoDadosCadastro() {
                 cliente: clienteVal || "-",
                 cod_web: (document.getElementById("campoCodWebTalao")?.value || "").trim(),
                 produto: (document.getElementById("campoProdutoTalao")?.value || "").trim(),
-                data: document.getElementById("data-atual")?.value || obterDataBrasilia(),
+                data: dataTalao,
                 criado_em: new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }).replace(",", ""),
                 status: "Pendente",
                 dados_json: capturarEstadoCompletoTalao()
             };
 
-            const { error } = await dbSupabase.from("taloes_enviados").insert([payload]);
-            if (error) {
-                abrirModalAvisoSistema("Erro ao Enviar", "Não foi possível enviar o talão: " + error.message, "erro");
+            // Verifica se já existe um talão com a mesma LOJA + OS + DATA
+            const { data: existentes, error: errBusca } = await dbSupabase
+                .from("taloes_enviados")
+                .select("id, status")
+                .eq("loja", payload.loja)
+                .eq("os", payload.os)
+                .eq("data", payload.data)
+                .order("id", { ascending: false });
+
+            if (errBusca) {
+                abrirModalAvisoSistema("Erro ao Verificar", "Falha ao consultar OS existente: " + errBusca.message, "erro");
+                return;
+            }
+
+            if (existentes && existentes.length > 0) {
+                const ultimoRegistro = existentes[0];
+
+                // Bloqueia caso o laboratório já tenha aberto ou copiado a OS
+                if (chatPerfilAtual === "LOJA" && (ultimoRegistro.status === "Aberto" || ultimoRegistro.status === "Copiado")) {
+                    abrirModalAvisoSistema(
+                        "Talão Já Atendido no Lab",
+                        `A OS ${osVal} já foi aberta pelo laboratório e está travada para edição.\n\nCaso precise alterar algo urgente, avise o laboratório pelo Chat!`,
+                        "aviso"
+                    );
+                    return;
+                }
+
+                // Libera os botões antes de abrir a caixa de pergunta
+                definirCarregando(false);
+
+                // Pergunta se deseja atualizar ou cancelar (sem opção de duplicar)
+                abrirModalConfirmacaoMalote(
+                    `A OS ${osVal} já foi enviada hoje. Deseja ATUALIZAR os dados da OS ${osVal}?`,
+                    async function() {
+                        if (btn) { btn.disabled = true; btn.innerText = "⏳ Atualizando..."; }
+                        if (btnLateral) { btnLateral.disabled = true; btnLateral.innerHTML = "<span>⏳</span> Atualizando..."; }
+
+                        try {
+                            const { error: errUpdate } = await dbSupabase
+                                .from("taloes_enviados")
+                                .update(payload)
+                                .eq("id", ultimoRegistro.id);
+
+                            if (errUpdate) {
+                                abrirModalAvisoSistema("Erro ao Atualizar", "Não foi possível atualizar o talão: " + errUpdate.message, "erro");
+                            } else {
+                                abrirModalAvisoSistema("Talão Atualizado!", `Os dados da OS ${osVal} foram atualizados com sucesso!`, "sucesso");
+                                if (typeof carregarTaloesRecebidos === "function" && chatPerfilAtual === "LAB") carregarTaloesRecebidos();
+                                if (typeof carregarTaloesEnviadosDaLoja === "function" && chatPerfilAtual === "LOJA") carregarTaloesEnviadosDaLoja();
+                            }
+                        } finally {
+                            definirCarregando(false);
+                        }
+                    },
+                    "OS já enviada hoje",
+                    "⚠️",
+                    "Atualizar"
+                );
+
+                return;
+            }
+
+            // Primeira vez enviando essa OS hoje: insere normalmente
+            const { error: errInsert } = await dbSupabase
+                .from("taloes_enviados")
+                .insert([payload]);
+
+            if (errInsert) {
+                abrirModalAvisoSistema("Erro ao Enviar", "Não foi possível enviar o talão: " + errInsert.message, "erro");
             } else {
                 abrirModalAvisoSistema("Talão Enviado!", `O talão da OS ${osVal} foi enviado com sucesso para o laboratório!`, "sucesso");
+                if (typeof carregarTaloesRecebidos === "function" && chatPerfilAtual === "LAB") carregarTaloesRecebidos();
+                if (typeof carregarTaloesEnviadosDaLoja === "function" && chatPerfilAtual === "LOJA") carregarTaloesEnviadosDaLoja();
             }
         } finally {
-            if (btn) { btn.disabled = false; btn.innerText = "📤 Enviar Talão"; }
-            if (btnLateral) { btnLateral.disabled = false; btnLateral.innerHTML = "<span>📤</span> Enviar Talão"; }
+            definirCarregando(false);
         }
     }
 
