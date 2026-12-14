@@ -5657,6 +5657,7 @@ async function salvarLinhasConferenciaSemDuplicar(nomeConferente) {
 
     var novosParaNuvem = [];
     var atualizacoesNuvem = [];
+    var primeiraDataLancada = "";
 
     linhasTabela.forEach(function(linha) {
         var celulas = linha.getElementsByTagName("td");
@@ -5679,6 +5680,7 @@ async function salvarLinhasConferenciaSemDuplicar(nomeConferente) {
                 dataFormatada = partesData[2] + "-" + partesData[1] + "-" + partesData[0];
             }
         }
+        if (!primeiraDataLancada) primeiraDataLancada = dataFormatada;
 
         var registro = {
             os: celulas[0].innerText.trim(),
@@ -5697,29 +5699,18 @@ async function salvarLinhasConferenciaSemDuplicar(nomeConferente) {
 
         var indexExistente = historicoProducao.findIndex(h =>
             String(h.os || "").trim() === String(registro.os).trim() &&
+            String(h.loja || "").padStart(2, '0') === String(registro.loja).padStart(2, '0') &&
             String(h.cod_produto || "").trim() === String(registro.cod_produto).trim() &&
             String(h.nf || "").trim() === String(registro.nf).trim() &&
             parseFloat(h.quantidade) === parseFloat(registro.quantidade) &&
             String(h.data || "").trim() === String(registro.data).trim()
         );
 
-
         if (indexExistente !== -1) {
             var antigo = historicoProducao[indexExistente];
             registro.id = antigo.id;
-
-            var houveAlteracao =
-                String(antigo.loja || "").padStart(2, '0') !== registro.loja ||
-                String(antigo.cod_web || "").trim() !== registro.cod_web ||
-                String(antigo.valor_nf || "").trim() !== registro.valor_nf ||
-                String(antigo.nf || "").trim() !== registro.nf ||
-                Number(antigo.quantidade) !== registro.quantidade ||
-                String(antigo.nome_cliente || "").trim() !== registro.nome_cliente ||
-                String(antigo.conferente || "").trim() !== registro.conferente;
-
-
             historicoProducao[indexExistente] = registro;
-            if (houveAlteracao && registro.id) atualizacoesNuvem.push(registro);
+            if (registro.id) atualizacoesNuvem.push(registro);
         } else {
             historicoProducao.push(registro);
             novosParaNuvem.push({
@@ -5738,7 +5729,7 @@ async function salvarLinhasConferenciaSemDuplicar(nomeConferente) {
         if (novosParaNuvem.length > 0) {
             const { data, error } = await dbSupabase.from("relatorios").insert(novosParaNuvem).select();
             if (error) {
-                abrirModalAvisoSistema("Erro na Nuvem", "Não foi possível salvar na nuvem (" + error.message + ").", "erro");
+                abrirModalAvisoSistema("Erro ao Salvar Relatório", "Falha ao gravar na nuvem: " + error.message, "erro");
             } else if (data && data.length > 0) {
                 data.forEach(function(itemNuvem) {
                     var itemLocal = historicoProducao.find(h =>
@@ -5761,12 +5752,18 @@ async function salvarLinhasConferenciaSemDuplicar(nomeConferente) {
                 valor_nf: itemEditado.valor_nf, nf: itemEditado.nf, conferente: itemEditado.conferente
             }).eq("id", itemEditado.id);
         }
-
     }
 
     if (typeof atualizarLayoutHistorico === "function") atualizarLayoutHistorico(historicoProducao.length);
-    if (typeof filtrarHistoricoProducao === "function") filtrarHistoricoProducao();
+    if (primeiraDataLancada) {
+        const repIni = document.getElementById("rep_data_inicio");
+        const repFim = document.getElementById("rep_data_fim");
+        if (repIni && !repIni.value) repIni.value = primeiraDataLancada;
+        if (repFim && !repFim.value) repFim.value = primeiraDataLancada;
+    }
+    if (typeof filtrarHistoricoProducao === "function") await filtrarHistoricoProducao();
 }
+
 function abrirJanelaImpressaoConferencia(nomeConferente) {
     var novaJanela = window.open('', '_blank');
     var selectPlanilha = document.getElementById("selectLoja");
