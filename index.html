@@ -3158,6 +3158,20 @@
             <button type="button" id="btnOkAvisoSistema" onclick="fecharModalAvisoSistema()" style="background-color: #28a745; color: white; border: none; padding: 8px 30px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">OK</button>
         </div>
     </div>
+	
+	    <!-- MODAL DE CONFIRMAÇÃO DA ABA CONFERÊNCIA LAB -->
+    <div id="modalConfirmacaoConferencia" class="modal-overlay" style="z-index: 999999;">
+        <div class="modal-box" style="max-width: 400px; text-align: center; padding: 25px 20px; border-top: 5px solid #0056b3;">
+            <div style="font-size: 38px; margin-bottom: 10px;">📋</div>
+            <h3 id="tituloConfirmacaoConferencia" style="margin: 0 0 8px 0; color: #333; font-size: 18px;">Confirmação</h3>
+            <p id="textoConfirmacaoConferencia" style="margin: 0 0 20px 0; color: #555; font-size: 14px; line-height: 1.4; white-space: pre-line;"></p>
+            <div style="display: flex; justify-content: center; gap: 12px;">
+                <button type="button" id="btnOkConfirmacaoConferencia" onclick="confirmarModalConferencia()" style="background-color: #28a745; color: white; border: none; padding: 8px 28px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">Confirmar</button>
+                <button type="button" onclick="cancelarModalConferencia()" style="background-color: #6c757d; color: white; border: none; padding: 8px 22px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
 
     <!-- MODAL DE PIN PARA LIBERAR TROCA DE LOJA (LABORATÓRIO) -->
     <div id="modalPinLiberarLojaLab" class="modal-overlay" style="z-index: 999999;">
@@ -5254,7 +5268,15 @@ if (document.getElementById("arquivoCSV")) {
         var elTitulo = document.getElementById("tituloConfirmacaoConferencia");
         var elTexto = document.getElementById("textoConfirmacaoConferencia");
         var btnOk = document.getElementById("btnOkConfirmacaoConferencia");
-        if (!modal || !elTexto) return;
+        if (!modal || !elTexto) {
+            if (confirm(mensagem)) {
+                if (typeof onOk === "function") onOk();
+            } else if (typeof onCancelar === "function") {
+                onCancelar();
+            }
+            return;
+        }
+
 
         acaoOkConfirmacaoConferencia = onOk || null;
         acaoCancelarConfirmacaoConferencia = onCancelar || null;
