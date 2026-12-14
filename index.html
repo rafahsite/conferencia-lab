@@ -2876,7 +2876,7 @@
 
                 <div style="display: flex; flex-direction: column; width: 180px;">
                     <label style="font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #495057;">🔎 Buscar Nº OS ou Cliente:</label>
-                    <input type="text" id="filtroRecebidosOS" placeholder="Digite a OS..." oninput="filtrarTaloesRecebidos()" style="padding: 7px 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; outline: none;">
+				<input type="text" id="filtroRecebidosOS" placeholder="Digite a OS..." oninput="aplicarFiltroVisualTaloesRecebidos()" style="padding: 7px 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; outline: none;">
                 </div>
 
                 <div style="display: flex; gap: 8px;">
@@ -9255,7 +9255,7 @@ function limparBancoDadosCadastro() {
         const osVal = (document.getElementById("talao_os_input")?.value || "").trim().toUpperCase();
         const lojaVal = (document.getElementById("talao_optica")?.value || document.getElementById("talao_cod")?.value || "").trim().toUpperCase();
         const clienteVal = (document.getElementById("talao_nome_cliente_pedido")?.value || "").trim().toUpperCase();
-        const dataTalao = document.getElementById("data-atual")?.value || obterDataBrasilia();
+        const dataTalao = obterDataBrasilia();
 
         if (!osVal) {
             abrirModalAvisoSistema("Campo Obrigatório", "Preencha o campo 'Sua O.S.' antes de enviar o talão!", "aviso");
@@ -9378,28 +9378,108 @@ function limparBancoDadosCadastro() {
 	// ========================================================
     // LISTAGEM E AÇÕES DE TALÕES RECEBIDOS (PARTE 2/2)
     // ========================================================
-		async function carregarTaloesRecebidos() {
-			if (!dbSupabase) return;
-			const tbody = document.getElementById("tabelaTaloesRecebidosBody");
-			if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
-		
-		const { data, error } = await dbSupabase
-        .from("taloes_enviados")
-        .select("id, loja, os, cliente, cod_web, produto, data, criado_em, status, solicitante:dados_json->camposTexto->>talao_solicitante")
-        .order("id", { ascending: false })
-        .limit(80);
-
-		
-			if (error) {
-				if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
-				return;
-			}
-		
-			listaTaloesRecebidosCache = data || [];
-			popularFiltroLojasTaloesRecebidos(listaTaloesRecebidosCache);
-			renderizarTabelaTaloesRecebidos(listaTaloesRecebidosCache);
-			filtrarTaloesRecebidos();
+	async function carregarTaloesRecebidos() {
+		if (!dbSupabase) return;
+		const tbody = document.getElementById("tabelaTaloesRecebidosBody");
+		if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Carregando talões recebidos...</td></tr>';
+	
+		const dataInicio = (document.getElementById("filtroRecebidosDataInicio")?.value || "").trim();
+		const dataFim = (document.getElementById("filtroRecebidosDataFim")?.value || "").trim();
+	
+		let query = dbSupabase
+			.from("taloes_enviados")
+			.select("id, loja, os, cliente, cod_web, produto, data, criado_em, status, solicitante:dados_json->camposTexto->>talao_solicitante")
+			.order("id", { ascending: false });
+	
+		if (dataInicio) {
+			const dIni = new Date(dataInicio + "T00:00:00");
+			dIni.setDate(dIni.getDate() - 1);
+			query = query.gte("data", dIni.toISOString().slice(0, 10));
 		}
+		if (dataFim) {
+			const dFim = new Date(dataFim + "T00:00:00");
+			dFim.setDate(dFim.getDate() + 1);
+			query = query.lte("data", dFim.toISOString().slice(0, 10));
+		}
+		if (!dataInicio && !dataFim) query = query.limit(120);
+	
+		const { data, error } = await query;
+	
+		if (error) {
+			if (tbody) tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
+			return;
+		}
+	
+		listaTaloesRecebidosCache = (data || []).filter(item => {
+			const dataExibida = extrairDataISO(item.criado_em, item.data);
+			if (dataInicio && (!dataExibida || dataExibida < dataInicio)) return false;
+			if (dataFim && (!dataExibida || dataExibida > dataFim)) return false;
+			return true;
+		});
+
+		popularFiltroLojasTaloesRecebidos(listaTaloesRecebidosCache);
+		renderizarTabelaTaloesRecebidos(listaTaloesRecebidosCache);
+		aplicarFiltroVisualTaloesRecebidos();
+	}
+
+	
+	function extrairDataISO(valorData, criadoEmFallback = "") {
+		let bruto = String(valorData || "").trim();
+		if (!bruto && criadoEmFallback) {
+			bruto = String(criadoEmFallback).trim().split(" ")[0];
+		}
+		if (!bruto) return "";
+	
+		if (bruto.includes("/")) {
+			const p = bruto.split(" ")[0].split("/");
+			if (p.length === 3) return `${p[2]}-${p[1].padStart(2, "0")}-${p[0].padStart(2, "0")}`;
+		}
+		if (bruto.includes("T")) return bruto.split("T")[0];
+		return bruto.substring(0, 10);
+	}
+	
+	function aplicarFiltroVisualTaloesRecebidos() {
+		const norm = (txt) => String(txt || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+		const termoOS = norm(document.getElementById("filtroRecebidosOS")?.value);
+		const termoLoja = norm(document.getElementById("filtroRecebidosLoja")?.value);
+		const dataInicio = (document.getElementById("filtroRecebidosDataInicio")?.value || "").trim();
+		const dataFim = (document.getElementById("filtroRecebidosDataFim")?.value || "").trim();
+	
+		const linhas = document.querySelectorAll("#tabelaTaloesRecebidosBody tr[data-os]");
+		let visiveis = 0;
+	
+		linhas.forEach(tr => {
+			const os = norm(tr.getAttribute("data-os"));
+			const cliente = norm(tr.cells?.[4]?.innerText);
+			const loja = norm(tr.getAttribute("data-loja"));
+			const dataReg = extrairDataISO(tr.cells?.[1]?.innerText, tr.getAttribute("data-data"));
+
+			const bateOSOuCliente = !termoOS || os.includes(termoOS) || cliente.includes(termoOS);
+			const bateLoja = !termoLoja || loja.includes(termoLoja) || termoLoja.includes(loja);
+			const bateDataIni = !dataInicio || (dataReg !== "" && dataReg >= dataInicio);
+			const bateDataFim = !dataFim || (dataReg !== "" && dataReg <= dataFim);
+	
+			if (bateOSOuCliente && bateLoja && bateDataIni && bateDataFim) {
+				tr.style.display = "";
+				visiveis++;
+			} else {
+				tr.style.display = "none";
+				const chkLinha = tr.querySelector(".tr-check-item");
+				if (chkLinha) chkLinha.checked = false;
+			}
+		});
+	
+		const checkMestre = document.getElementById("tr_check_todos");
+		if (checkMestre) checkMestre.checked = false;
+		atualizarBotaoExcluirSelecionadosTalao();
+	
+		const contador = document.getElementById("contadorTaloesRecebidos");
+		if (contador) contador.innerText = formatarTextoContadorTaloes(visiveis);
+	}
+	
+	async function filtrarTaloesRecebidos() {
+		await carregarTaloesRecebidos();
+	}
 
     function atualizarBotaoExcluirSelecionadosTalao() {
         const marcados = document.querySelectorAll(".tr-check-item:checked");
@@ -11659,40 +11739,45 @@ function copiarBookmarkletCelular() {
         );
     }
 
-    async function carregarTaloesEnviadosDaLoja() {
-        const tbody = document.getElementById("tabelaTaloesEnviadosLojaBody");
-        const contador = document.getElementById("contadorTaloesEnviadosLoja");
-        const lojaTravada = localStorage.getItem("lojaChatTravadaLider") || chatLojaAtivaConversa || "";
+	async function carregarTaloesEnviadosDaLoja() {
+		const tbody = document.getElementById("tabelaTaloesEnviadosLojaBody");
+		const contador = document.getElementById("contadorTaloesEnviadosLoja");
+		const lojaTravada = localStorage.getItem("lojaChatTravadaLider") || chatLojaAtivaConversa || "";
+	
+		if (!lojaTravada || !dbSupabase) {
+			if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#666; font-style:italic; padding:20px;">🔒 Selecione sua loja acima para visualizar os talões enviados.</td></tr>';
+			if (contador) contador.innerText = "0 talões";
+			return;
+		}
+	
+		if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Buscando talões enviados da loja...</td></tr>';
+	
+		const dataIni = (document.getElementById("filtroEnviadosLojaDataIni")?.value || obterDataBrasilia()).trim();
+		const dataFim = (document.getElementById("filtroEnviadosLojaDataFim")?.value || obterDataBrasilia()).trim();
+		const numLoja = lojaTravada.split(" ")[0].trim();
+	
+		const { data, error } = await dbSupabase
+			.from("taloes_enviados")
+			.select("id, loja, os, cliente, cod_web, produto, data, criado_em, status, solicitante:dados_json->camposTexto->>talao_solicitante")
+			.gte("data", dataIni)
+			.lte("data", dataFim)
+			.ilike("loja", `${numLoja}%`)
+			.order("id", { ascending: false });
+	
+		if (error) {
+			if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
+			return;
+		}
+	
+		listaTaloesEnviadosLojaCache = (data || []).filter(item => {
+			const dataItem = extrairDataISO(item.data, item.criado_em);
+			return (!dataIni || dataItem >= dataIni) && (!dataFim || dataItem <= dataFim);
+		});
+	
+		renderizarTabelaTaloesEnviadosLoja(listaTaloesEnviadosLojaCache);
+		filtrarTabelaTaloesEnviadosLoja();
+	}
 
-        if (!lojaTravada || !dbSupabase) {
-            if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#666; font-style:italic; padding:20px;">🔒 Selecione sua loja acima para visualizar os talões enviados.</td></tr>';
-            if (contador) contador.innerText = "0 talões";
-            return;
-        }
-
-        if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px; color:#0056b3; font-weight:bold;">⏳ Buscando talões enviados da loja...</td></tr>';
-
-        const dataIni = document.getElementById("filtroEnviadosLojaDataIni")?.value || obterDataBrasilia();
-        const dataFim = document.getElementById("filtroEnviadosLojaDataFim")?.value || obterDataBrasilia();
-        const numLoja = lojaTravada.split(" ")[0].trim();
-
-        const { data, error } = await dbSupabase
-            .from("taloes_enviados")
-            .select("id, loja, os, cliente, cod_web, produto, data, criado_em, status, solicitante:dados_json->camposTexto->>talao_solicitante")
-            .gte("data", dataIni)
-            .lte("data", dataFim)
-            .or(`loja.eq."${lojaTravada}",loja.ilike.${numLoja} %`)
-            .order("id", { ascending: false });
-
-        if (error) {
-            if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#cc0000; padding:15px;">❌ Erro: ${error.message}</td></tr>`;
-            return;
-        }
-
-        listaTaloesEnviadosLojaCache = data || [];
-        renderizarTabelaTaloesEnviadosLoja(listaTaloesEnviadosLojaCache);
-        filtrarTabelaTaloesEnviadosLoja();
-    }
     // ========================================================
     // ABA EXCLUSIVA DA LOJA: TALÕES ENVIADOS (PARTE 2/2)
     // ========================================================
