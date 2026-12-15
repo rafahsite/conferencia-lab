@@ -3471,25 +3471,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             atualizarSelectsDeFornecedores();
         }
 
-        // 4. Carrega Relatórios APENAS no laboratório (últimos 60 dias)
+        // 4. Consulta APENAS a contagem total de relatórios no banco (sem baixar dados / zero egress)
         if (!ehLoja) {
-            const dataLimite = new Date();
-            dataLimite.setDate(dataLimite.getDate() - 60);
-            const dataLimiteISO = dataLimite.toLocaleDateString("fr-CA", { timeZone: "America/Sao_Paulo" });
-
-            const { data: relNuvem } = await dbSupabase
+            const { count, error } = await dbSupabase
                 .from("relatorios")
-                .select("*")
-                .gte("data", dataLimiteISO)
-                .order("id", { ascending: true });
+                .select("*", { count: "exact", head: true });
 
-            if (relNuvem) {
-                historicoProducao = relNuvem;
-                localStorage.setItem("HistoricoProducaoLider", JSON.stringify(historicoProducao));
-                atualizarLayoutHistorico(historicoProducao.length);
-                if (document.getElementById("rep_data_inicio").value) filtrarHistoricoProducao();
+            if (!error && count !== null) {
+                historicoProducao = [];
+                localStorage.removeItem("HistoricoProducaoLider");
+                atualizarLayoutHistorico(count);
             }
         }
+
 
         // 5. Carrega Serviços Adicionais (Tratamentos, Coloração e Montagem)
         const { data: servicosNuvem } = await dbSupabase.from("servicos_adicionais").select("*");
@@ -4336,21 +4330,36 @@ async function filtrarHistoricoProducao() {
 
     let baseBusca = historicoProducao;
 
-    if (dataInicio < dataLimite60ISO && dbSupabase) {
+    if (dbSupabase) {
         var tbodyLoading = document.querySelector("#relatorios table tbody");
         if (tbodyLoading) {
-            tbodyLoading.innerHTML = '<tr><td colspan="12" style="text-align: center; padding: 15px; color: #0056b3; font-weight: bold;">⏳ Buscando histórico antigo na nuvem...</td></tr>';
+            tbodyLoading.innerHTML = '<tr><td colspan="12" style="text-align: center; padding: 15px; color: #0056b3; font-weight: bold;">⏳ Buscando registros na nuvem...</td></tr>';
         }
-        const { data: relAntigos, error } = await dbSupabase
-            .from("relatorios")
-            .select("*")
-            .gte("data", dataInicio)
-            .lte("data", dataFim)
-            .order("id", { ascending: true });
 
-        if (!error && relAntigos) {
-            baseBusca = relAntigos;
+        let relFiltradosNuvem = [];
+        let inicio = 0;
+        const passo = 1000;
+        let temMais = true;
+
+        while (temMais) {
+            const { data: lote, error } = await dbSupabase
+                .from("relatorios")
+                .select("*")
+                .gte("data", dataInicio)
+                .lte("data", dataFim)
+                .order("id", { ascending: true })
+                .range(inicio, inicio + passo - 1);
+
+            if (error || !lote || lote.length === 0) {
+                temMais = false;
+            } else {
+                relFiltradosNuvem = relFiltradosNuvem.concat(lote);
+                if (lote.length < passo) temMais = false;
+                else inicio += passo;
+            }
         }
+
+        baseBusca = relFiltradosNuvem;
     }
 
     var filtrados = baseBusca.filter(function(item) {
@@ -5310,7 +5319,7 @@ if (document.getElementById("arquivoCSV")) {
         acaoCancelarConfirmacaoConferencia = null;
     }
 
-    document.getElementById("planilhaForm").addEventListener("submit", function(e) {
+    document.getElementById("planilhaForm").addEventListener("submit", async function(e) {
         e.preventDefault();
         
         var vOs = document.getElementById("os").value.trim();
@@ -5334,6 +5343,19 @@ if (document.getElementById("arquivoCSV")) {
             vQtd = 1;
         }
 
+        // Busca na nuvem SOMENTE os registros que possuem essa NF específica (mínimo consumo de egress)
+        var registrosBancoMesmaNF = [];
+        if (vNf !== "" && dbSupabase) {
+            const { data: encontradosNF } = await dbSupabase
+                .from("relatorios")
+                .select("os, cod_web, cod_produto, nome_cliente, quantidade, valor_nf, nf, data")
+                .eq("nf", vNf);
+
+            if (encontradosNF && encontradosNF.length > 0) {
+                registrosBancoMesmaNF = encontradosNF;
+            }
+        }
+
         // 1. Verifica duplicidade exata na tabela atual da tela (OS + Cód. Produto + NF + Qtd + Data)
         var linhasAtuais = Array.from(document.querySelectorAll("#corpoTabela tr"));
         var duplicadoNaTela = linhasAtuais.some(function(tr) {
@@ -5348,8 +5370,8 @@ if (document.getElementById("arquivoCSV")) {
             );
         });
 
-        // 2. Verifica duplicidade exata no banco/histórico (OS + Cód. Produto + NF + Qtd + Data)
-        var duplicadoNoHistorico = (historicoProducao || []).some(function(h) {
+        // 2. Verifica duplicidade exata no banco (OS + Cód. Produto + NF + Qtd + Data)
+        var duplicadoNoBanco = registrosBancoMesmaNF.some(function(h) {
             return (
                 String(h.os || "").trim() === vOs &&
                 String(h.cod_produto || "").trim() === vCodProd &&
@@ -5359,10 +5381,9 @@ if (document.getElementById("arquivoCSV")) {
             );
         });
 
-        if (duplicadoNaTela || duplicadoNoHistorico) {
+        if (duplicadoNaTela || duplicadoNoBanco) {
             var codigosNaMesmaNF = [];
 
-            // Busca todos os códigos de produto da mesma OS + NF na tabela atual
             linhasAtuais.forEach(function(tr) {
                 var tds = tr.getElementsByTagName("td");
                 if (tds.length >= 10 && tds[0].innerText.trim() === vOs && tds[8].innerText.trim() === vNf) {
@@ -5371,8 +5392,7 @@ if (document.getElementById("arquivoCSV")) {
                 }
             });
 
-            // Busca todos os códigos de produto da mesma OS + NF no histórico/banco
-            (historicoProducao || []).forEach(function(h) {
+            registrosBancoMesmaNF.forEach(function(h) {
                 if (String(h.os || "").trim() === vOs && String(h.nf || "").trim() === vNf) {
                     var cod = String(h.cod_produto || "").trim();
                     if (cod && !codigosNaMesmaNF.includes(cod)) codigosNaMesmaNF.push(cod);
@@ -5397,7 +5417,6 @@ if (document.getElementById("arquivoCSV")) {
             return;
         }
 
-
         var vValorNf = valorNumericoNF.toFixed(2).replace(".", ",");
 
         function prosseguirParaConfirmacaoValor() {
@@ -5413,25 +5432,23 @@ if (document.getElementById("arquivoCSV")) {
             );
         }
 
-        // 3. Verifica se a NF já existe no banco de dados (qualquer dia) ou na tabela atual da tela
+        // 3. Verifica se a NF já existe no banco de dados ou na tabela atual da tela
         var registrosMesmaNF = [];
 
-        (historicoProducao || []).forEach(function(h) {
-            if (vNf !== "" && String(h.nf || "").trim() === vNf) {
-                var dataItemBR = String(h.data || "").includes("-")
-                    ? String(h.data).split("-").reverse().join("/")
-                    : String(h.data || "");
-                registrosMesmaNF.push(
-                    "• OS: " + (h.os || "-") +
-                    " | WEB: " + (h.cod_web || "-") +
-                    " | Cód. Prod: " + (h.cod_produto || "-") +
-                    " | Cliente: " + (h.nome_cliente || "-") +
-                    " | Qtd: " + (h.quantidade || "-") +
-                    " | Valor: R$ " + (h.valor_nf || "0,00") +
-                    " | NF: " + (h.nf || "-") +
-                    " | Data: " + dataItemBR
-                );
-            }
+        registrosBancoMesmaNF.forEach(function(h) {
+            var dataItemBR = String(h.data || "").includes("-")
+                ? String(h.data).split("-").reverse().join("/")
+                : String(h.data || "");
+            registrosMesmaNF.push(
+                "• OS: " + (h.os || "-") +
+                " | WEB: " + (h.cod_web || "-") +
+                " | Cód. Prod: " + (h.cod_produto || "-") +
+                " | Cliente: " + (h.nome_cliente || "-") +
+                " | Qtd: " + (h.quantidade || "-") +
+                " | Valor: R$ " + (h.valor_nf || "0,00") +
+                " | NF: " + (h.nf || "-") +
+                " | Data: " + dataItemBR
+            );
         });
 
         linhasAtuais.forEach(function(tr) {
@@ -5710,8 +5727,19 @@ async function salvarLinhasConferenciaSemDuplicar(nomeConferente) {
             var antigo = historicoProducao[indexExistente];
             registro.id = antigo.id;
             historicoProducao[indexExistente] = registro;
-            if (registro.id) atualizacoesNuvem.push(registro);
+            if (registro.id) {
+                atualizacoesNuvem.push(registro);
+            } else {
+                novosParaNuvem.push({
+                    os: registro.os, loja: registro.loja, cod_web: registro.cod_web,
+                    cod_produto: registro.cod_produto, descricao: registro.descricao,
+                    nome_cliente: registro.nome_cliente, quantidade: registro.quantidade,
+                    valor_nf: registro.valor_nf, nf: registro.nf, data: registro.data,
+                    conferente: registro.conferente, fornecedor: registro.fornecedor
+                });
+            }
         } else {
+
             historicoProducao.push(registro);
             novosParaNuvem.push({
                 os: registro.os, loja: registro.loja, cod_web: registro.cod_web,
@@ -8156,7 +8184,12 @@ async function excluirRegistroRelatorio(idNuvem, os, loja, cod_produto, descrica
             }
 
             localStorage.setItem("HistoricoProducaoLider", JSON.stringify(historicoProducao));
-            if (typeof atualizarLayoutHistorico === "function") atualizarLayoutHistorico(historicoProducao.length);
+            if (dbSupabase && typeof atualizarLayoutHistorico === "function") {
+                const { count } = await dbSupabase
+                    .from("relatorios")
+                    .select("*", { count: "exact", head: true });
+                if (count !== null) atualizarLayoutHistorico(count);
+            }
             
             var estadoEdicaoSalvo = modoEdicaoRelatorioAtivo;
             filtrarHistoricoProducao();
