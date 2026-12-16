@@ -2614,7 +2614,11 @@
                 <div class="field-box">
                     Antireflexo:
                     <div class="input-with-button">
-                        <input type="text" id="talao_antireflexo" name="talao_antireflexo" readonly onkeydown="if(event.key==='Backspace'||event.key==='Delete'){this.value=''; delete this.dataset.codigoServico;}" placeholder="Clique na lupa para selecionar...">
+                        <input type="text" id="talao_antireflexo" name="talao_antireflexo"
+                            oninput="filtrarDigitacaoCodigoAntireflexo(this)"
+                            onkeydown="buscarAntireflexoPorCodigoTecla(event, this)"
+                            onblur="buscarAntireflexoPorCodigo(this)"
+                            placeholder="Digite o código ou clique na lupa...">
                         <button type="button" class="btn-search-lupa" tabindex="-1" onclick="abrirModalServicosTalao('tratamento')" title="Pesquisar Tratamento">🔍</button>
                     </div>
                 </div>
@@ -3678,6 +3682,84 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             }, 50);
         }
     }
+	
+    function filtrarDigitacaoCodigoAntireflexo(input) {
+        const valorAtual = (input.value || "").trim();
+
+        // Se o campo ficou vazio, garante que o código anterior seja limpo
+        if (valorAtual === "") {
+            delete input.dataset.codigoServico;
+            return;
+        }
+
+        // Se havia um tratamento selecionado e o usuário digitou algo por cima,
+        // extrai apenas os dígitos novos e libera a digitação normalmente
+        if (input.dataset.codigoServico) {
+            delete input.dataset.codigoServico;
+            input.value = valorAtual.replace(/\D/g, "");
+            return;
+        }
+
+        // Permite apenas números enquanto digita o código
+        input.value = valorAtual.replace(/\D/g, "");
+    }
+
+
+    function buscarAntireflexoPorCodigo(input) {
+        const valor = (input.value || "").trim();
+        if (!valor) {
+            delete input.dataset.codigoServico;
+            return false;
+        }
+
+        // Se já está preenchido com o nome de um tratamento selecionado, mantém
+        if (input.dataset.codigoServico && !/^\d+$/.test(valor)) {
+            return true;
+        }
+
+        const lista = obterListaServicoFiltradaPorFornecedor("tratamento");
+        const numSemZeros = valor.replace(/^0+/, "");
+
+        const encontrado = lista.find(item =>
+            item.codigo === valor ||
+            item.codigo.replace(/^0+/, "") === numSemZeros
+        );
+
+        if (encontrado) {
+            input.value = encontrado.descricao;
+            input.dataset.codigoServico = encontrado.codigo;
+            return true;
+        } else {
+            // Código não encontrado: limpa para não deixar número solto inválido
+            input.value = "";
+            delete input.dataset.codigoServico;
+            return false;
+        }
+    }
+
+    function buscarAntireflexoPorCodigoTecla(event, input) {
+        // Se já tem um tratamento selecionado e apertar Backspace ou Delete, apaga tudo de uma vez
+        if ((event.key === "Backspace" || event.key === "Delete") && input.dataset.codigoServico) {
+            event.preventDefault();
+            input.value = "";
+            delete input.dataset.codigoServico;
+            return;
+        }
+
+        if (event.key === "Tab" && event.shiftKey) return;
+        if (event.key === "Enter" || event.key === "Tab") {
+            const val = (input.value || "").trim();
+            if (val && /^\d+$/.test(val)) {
+                const achou = buscarAntireflexoPorCodigo(input);
+                if (achou && event.key === "Enter") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    document.getElementById("talao_base")?.focus();
+                }
+            }
+        }
+    }
+
 
     function preencherLenteTalaoPorCodigo(campoDisparador, valor) {
         valor = String(valor || "").trim();
