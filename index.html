@@ -411,10 +411,11 @@
         .armacao-grid .checkbox-item input { transform: scale(1.1) !important; cursor: pointer; margin: 0; }
         .table-wrapper { width: 100%; overflow-x: visible; margin: 1px 0; border: 1px solid var(--talao-color); border-radius: 0px; box-sizing: border-box; }
         .table-grau { width: 100%; border-collapse: collapse; font-size: 8.5px; text-align: center; table-layout: fixed; }
-        .table-grau th { background-color: var(--talao-color); color: white; padding: 2px 1px; font-weight: bold; font-size: 8.5px; border: 1px solid var(--talao-color); word-wrap: break-word; }
-        .table-grau td { border: 1px solid var(--talao-color); background-color: #ffffff; padding: 2px 1px; font-size: 11px; }
-        .table-grau input { width: 100%; border: none; background: transparent; text-align: center; font-size: 13px; font-weight: bold; outline: none; box-sizing: border-box; }
-        .side-label { background-color: #ffffff !important; color: #000000 !important; font-weight: bold; font-size: 7.5px !important; padding: 1px 1px !important; border: 1px solid var(--talao-color); text-align: center; white-space: nowrap; }
+        .table-grau th { background-color: var(--talao-color); color: white; padding: 4px 1px; font-weight: bold; font-size: 9.5px; border: 1px solid var(--talao-color); word-wrap: break-word; }
+        .table-grau td { border: 1px solid var(--talao-color); background-color: #ffffff; padding: 6px 1px; font-size: 13px; height: 18px; }
+        .table-grau input { width: 100%; height: 16px; border: none; background: transparent; text-align: center; font-size: 14px; font-weight: bold; outline: none; box-sizing: border-box; }
+        .table-grau input::placeholder {font-size: 13px !important; font-weight: normal !important; text-transform: none !important; color: #999999 !important; letter-spacing: -0.3px;}
+		.side-label { background-color: #ffffff !important; color: #000000 !important; font-weight: bold; font-size: 7.5px !important; padding: 1px 1px !important; border: 1px solid var(--talao-color); text-align: center; white-space: nowrap; }
         .eye-label { background-color: #ffffff !important; color: var(--talao-color) !important; font-weight: bold; font-size: 10px !important; border: 1px solid var(--talao-color); text-align: center; }
         .shapes-container { border: 1px solid var(--talao-color); background-color: #ffffff; border-radius: 4px; padding: 4px; margin-bottom: 2px; box-sizing: border-box; }
         .shapes-title { font-size: 8.5px; color: var(--talao-color); margin-bottom: 4px; font-weight: bold; }
@@ -2613,10 +2614,11 @@
                 <div class="field-box">
                     Antireflexo:
                     <div class="input-with-button">
-                        <input type="text" id="talao_antireflexo" name="talao_antireflexo" onkeydown="buscarServicoTalaoAoEnter(event, 'tratamento', this.value)" placeholder="">
+                        <input type="text" id="talao_antireflexo" name="talao_antireflexo" readonly onkeydown="if(event.key==='Backspace'||event.key==='Delete'){this.value=''; delete this.dataset.codigoServico;}" placeholder="Clique na lupa para selecionar...">
                         <button type="button" class="btn-search-lupa" tabindex="-1" onclick="abrirModalServicosTalao('tratamento')" title="Pesquisar Tratamento">🔍</button>
                     </div>
-                </div>               
+                </div>
+             
 				<div class="field-box">Base:<input type="text" id="talao_base" name="talao_base"></div>
             </div>
             <div class="top-grid" style="grid-template-columns: 3fr 180px;">
@@ -2637,20 +2639,67 @@
 
             </div>
 
-            <div class="table-wrapper">
+            <div class="checkbox-row" style="justify-content: space-around; background-color: #fdf2f3; border: 1px solid var(--talao-color); border-bottom: none; padding: 3px 6px; margin-top: 2px; margin-bottom: 0; border-radius: 4px 4px 0 0;">
+                <label class="checkbox-item" style="cursor: pointer;"><input type="radio" name="talao_olho_ativo" id="opt_ambos_olhos" value="ambos" checked onchange="alternarOlhosAtivosTalao(this.value)"> AMBOS OS OLHOS</label>
+                <label class="checkbox-item" style="cursor: pointer;"><input type="radio" name="talao_olho_ativo" id="opt_olho_direito" value="od" onchange="alternarOlhosAtivosTalao(this.value)"> OLHO DIREITO</label>
+                <label class="checkbox-item" style="cursor: pointer;"><input type="radio" name="talao_olho_ativo" id="opt_olho_esquerdo" value="oe" onchange="alternarOlhosAtivosTalao(this.value)"> OLHO ESQUERDO</label>
+            </div>
+
+            <div class="table-wrapper" style="margin-top: 0;">
                 <table class="table-grau">
                     <thead>
                         <tr>
-                            <th style="width: 7%;"></th><th style="width: 7%;"></th><th style="width: 12.5%;">Esf.</th><th style="width: 12.5%;">Cil.</th><th style="width: 11%;">Eixo</th><th style="width: 12.5%;">Adição</th><th style="width: 11%;">DNP</th><th style="width: 15%;">Altura de montagem</th><th style="width: 11.5%;">Prisma</th>
+                            <th style="width: 7%;"></th>
+                            <th style="width: 10.5%;">Esf.</th>
+                            <th style="width: 10.5%;">Cil.</th>
+                            <th style="width: 10%;">Eixo</th>
+                            <th style="width: 11.5%;">Adição</th>
+                            <th style="width: 11.5%;">PERTO</th>
+                            <th style="width: 16.5%;">DNP</th>
+                            <th style="width: 11.5%;">Altura</th>
+                            <th style="width: 11%;">Prisma</th>
                         </tr>
+
+
                     </thead>
                     <tbody>
-                        <tr><td rowspan="2" class="side-label" style="vertical-align: middle;">LONGE</td><td class="eye-label">O.D.</td><td><input type="text" id="longe_od_esf" name="longe_od_esf" class="format-grau"></td><td><input type="text" id="longe_od_cil" name="longe_od_cil" class="format-grau"></td><td><input type="text" id="longe_od_eixo" name="longe_od_eixo" class="format-eixo"></td><td><input type="text" id="longe_od_adi" name="longe_od_adi" class="format-adicao"></td><td><input type="text" id="longe_od_dnp" name="longe_od_dnp"></td><td><input type="text" id="longe_od_alt" name="longe_od_alt"></td><td><input type="text" id="longe_od_pris" name="longe_od_pris" class="format-prisma"></td></tr>
-                        <tr><td class="eye-label">O.E.</td><td><input type="text" id="longe_oe_esf" name="longe_oe_esf" class="format-grau"></td><td><input type="text" id="longe_oe_cil" name="longe_oe_cil" class="format-grau"></td><td><input type="text" id="longe_oe_eixo" name="longe_oe_eixo" class="format-eixo"></td><td><input type="text" id="longe_oe_adi" name="longe_oe_adi" class="format-adicao"></td><td><input type="text" id="longe_oe_dnp" name="longe_oe_dnp"></td><td><input type="text" id="longe_oe_alt" name="longe_oe_alt"></td><td><input type="text" id="longe_oe_pris" name="longe_oe_pris" class="format-prisma"></td></tr>
-                        <tr><td rowspan="2" class="side-label" style="vertical-align: middle;">PERTO</td><td class="eye-label">O.D.</td><td><input type="text" id="perto_od_esf" name="perto_od_esf" class="format-grau"></td><td><input type="text" id="perto_od_cil" name="perto_od_cil" class="format-grau"></td><td><input type="text" id="perto_od_eixo" name="perto_od_eixo" class="format-eixo"></td><td><input type="text" id="perto_od_adi" name="perto_od_adi" class="format-adicao"></td><td><input type="text" id="perto_od_dnp" name="perto_od_dnp"></td><td><input type="text" id="perto_od_alt" name="perto_od_alt"></td><td><input type="text" id="perto_od_pris" name="perto_od_pris" class="format-prisma"></td></tr>
-                        <tr><td class="eye-label">O.E.</td><td><input type="text" id="perto_oe_esf" name="perto_oe_esf" class="format-grau"></td><td><input type="text" id="perto_oe_cil" name="perto_oe_cil" class="format-grau"></td><td><input type="text" id="perto_oe_eixo" name="perto_oe_eixo" class="format-eixo"></td><td><input type="text" id="perto_oe_adi" name="perto_oe_adi" class="format-adicao"></td><td><input type="text" id="perto_oe_dnp" name="perto_oe_dnp"></td><td><input type="text" id="perto_oe_alt" name="perto_oe_alt"></td><td><input type="text" id="perto_oe_pris" name="perto_oe_pris" class="format-prisma"></td></tr>
-                    </tbody>
+                        <tr id="linha_grau_od">
+                            <td class="eye-label">O.D.</td>
+                            <td><input type="text" id="longe_od_esf" name="longe_od_esf" class="format-grau"></td>
+                            <td><input type="text" id="longe_od_cil" name="longe_od_cil" class="format-grau"></td>
+                            <td><input type="text" id="longe_od_eixo" name="longe_od_eixo" class="format-eixo"></td>
+                            <td><input type="text" id="longe_od_adi" name="longe_od_adi" class="format-adicao"></td>
+                            <td><input type="text" id="perto_od_esf" name="perto_od_esf" class="format-grau"></td>
+                            <!-- Célula DNP do O.D. -->
+                            <td style="padding: 0;">
+                                <div style="display: flex; align-items: center; width: 100%; height: 100%;">
+                                    <input type="text" id="longe_od_dnp" name="longe_od_dnp" title="DNP Longe O.D." style="flex: 1; min-width: 0;">
+                                    <input type="text" id="perto_od_dnp" name="perto_od_dnp" title="DNP Perto O.D." placeholder="Perto" style="display: none; flex: 1; min-width: 0; border-left: 1px dashed var(--talao-color); background-color: #fff8f8;">
+                                </div>
+                            </td>
 
+                            <td><input type="text" id="longe_od_alt" name="longe_od_alt"></td>
+                            <td><input type="text" id="longe_od_pris" name="longe_od_pris" class="format-prisma"></td>
+                        </tr>
+                        <tr id="linha_grau_oe">
+                            <td class="eye-label">O.E.</td>
+                            <td><input type="text" id="longe_oe_esf" name="longe_oe_esf" class="format-grau"></td>
+                            <td><input type="text" id="longe_oe_cil" name="longe_oe_cil" class="format-grau"></td>
+                            <td><input type="text" id="longe_oe_eixo" name="longe_oe_eixo" class="format-eixo"></td>
+                            <td><input type="text" id="longe_oe_adi" name="longe_oe_adi" class="format-adicao"></td>
+                            <td><input type="text" id="perto_oe_esf" name="perto_oe_esf" class="format-grau"></td>
+                            <!-- Célula DNP do O.E. -->
+                            <td style="padding: 0;">
+                                <div style="display: flex; align-items: center; width: 100%; height: 100%;">
+                                    <input type="text" id="longe_oe_dnp" name="longe_oe_dnp" title="DNP Longe O.E." style="flex: 1; min-width: 0;">
+                                    <input type="text" id="perto_oe_dnp" name="perto_oe_dnp" title="DNP Perto O.E." placeholder="Perto" style="display: none; flex: 1; min-width: 0; border-left: 1px dashed var(--talao-color); background-color: #fff8f8;">
+                                </div>
+                            </td>
+
+                            <td><input type="text" id="longe_oe_alt" name="longe_oe_alt"></td>
+                            <td><input type="text" id="longe_oe_pris" name="longe_oe_pris" class="format-prisma"></td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
 
@@ -4241,7 +4290,7 @@ function renderizarListaServicosNoModalTalao(dados) {
             }
         }
 
-        // Tecla Enter para avançar campos (Apenas no Talão)
+        // Tecla Enter para avançar campos (Apenas no Talão - ignorando campos ocultos ou desabilitados)
         if (e.key === 'Enter') {
             if (document.getElementById("talao").classList.contains("active")) {
                 if (document.getElementById("modalPesquisaTalao").style.display === "flex") return;
@@ -4251,15 +4300,36 @@ function renderizarListaServicosNoModalTalao(dados) {
                 if (dropCor && dropCor.style.display === "block") return;
                 const dropCondicao = document.getElementById("dropdownCondicaoTalaoCustom");
                 if (dropCondicao && dropCondicao.style.display === "block") return;
-                const formFields = Array.from(document.querySelectorAll('.talao-container input[type="text"], .talao-container input[type="date"], .talao-container select'));
+
+                const formFields = Array.from(document.querySelectorAll('.talao-container input[type="text"], .talao-container input[type="date"], .talao-container select')).filter(el =>
+                    !el.disabled && el.offsetParent !== null
+                );
+
                 const index = formFields.indexOf(e.target);
                 if (index > -1 && index < formFields.length - 1) {
-                    e.preventDefault(); 
-                    formFields[index + 1].focus(); 
+                    e.preventDefault();
+                    formFields[index + 1].focus();
+                    if (typeof formFields[index + 1].select === "function") formFields[index + 1].select();
                 }
             }
         }
-
+    });
+	
+    // Bloqueia TODAS as letras em todos os campos da tabela de graus do talão
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".table-grau input").forEach(inp => {
+            inp.addEventListener("input", function() {
+                const id = this.id || "";
+                if (id.includes("_eixo")) {
+                    this.value = this.value.replace(/[^0-9°]/g, "");
+                } else if (id.includes("_dnp") || id.includes("_alt") || id.includes("_pris")) {
+                    this.value = this.value.replace(/[^0-9.,]/g, "");
+                } else {
+                    // Esf., Cil., Adição e Perto: apenas números, +, -, vírgula e ponto
+                    this.value = this.value.replace(/[^0-9+\-.,]/g, "");
+                }
+            });
+        });
     });
 
 // ========================================================
@@ -5956,26 +6026,23 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
         const elEixoLonge = document.getElementById(`longe_${olho}_eixo`);
         const elAdiLonge = document.getElementById(`longe_${olho}_adi`);
 
-        const olhoOposto = olho === "od" ? "oe" : "od";
-        const elAdiOposto = document.getElementById(`longe_${olhoOposto}_adi`);
-
         const elEsfPerto = document.getElementById(`perto_${olho}_esf`);
         const elCilPerto = document.getElementById(`perto_${olho}_cil`);
         const elEixoPerto = document.getElementById(`perto_${olho}_eixo`);
 
         if (!elEsfPerto) return;
 
-        // Se o próprio olho não tem adição, aproveita a adição do outro olho (caso preenchida)
-        const txtAdiPropria = (elAdiLonge?.value || "").trim().replace(',', '.');
-        const txtAdiOposta = (elAdiOposto?.value || "").trim().replace(',', '.');
-        const txtAdi = txtAdiPropria !== "" ? txtAdiPropria : txtAdiOposta;
+        // Calcula somente usando a adição do próprio olho
+        const txtAdi = (elAdiLonge?.value || "").trim().replace(',', '.');
 
         if (txtAdi === "") {
             elEsfPerto.value = "";
             if (elCilPerto) elCilPerto.value = "";
             if (elEixoPerto) elEixoPerto.value = "";
+            atualizarVisibilidadeDnpPerto();
             return;
         }
+
 
         const numAdi = parseFloat(txtAdi);
         if (isNaN(numAdi)) return;
@@ -5988,12 +6055,12 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
         const sinal = somaEsf < 0 ? "-" : "+";
         elEsfPerto.value = sinal + Math.abs(somaEsf).toFixed(2).replace('.', ',');
 
-        // Repete Cilíndrico e Eixo de Longe no campo de Perto, se houver
         if (elCilPerto) elCilPerto.value = elCilLonge ? elCilLonge.value.trim() : "";
         aplicarCorGrauTalao(elEsfPerto);
         aplicarCorGrauTalao(elCilPerto);
 
         if (elEixoPerto) elEixoPerto.value = elEixoLonge ? elEixoLonge.value.trim() : "";
+		atualizarVisibilidadeDnpPerto();
     }
 
     ["od", "oe"].forEach(olho => {
@@ -6007,6 +6074,49 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
             }
         });
     });
+	
+	    function atualizarVisibilidadeDnpPerto() {
+        ["od", "oe"].forEach(lado => {
+            const temAdicao = Boolean((document.getElementById(`longe_${lado}_adi`)?.value || "").trim());
+            const inpPertoDnp = document.getElementById(`perto_${lado}_dnp`);
+            const inpLongeDnp = document.getElementById(`longe_${lado}_dnp`);
+            if (!inpPertoDnp || !inpLongeDnp) return;
+
+            if (temAdicao) {
+                inpPertoDnp.style.display = "block";
+                inpLongeDnp.placeholder = "Longe";
+            } else {
+                inpPertoDnp.style.display = "none";
+                inpPertoDnp.value = "";
+                inpLongeDnp.placeholder = "";
+            }
+        });
+    }
+
+
+    function alternarOlhosAtivosTalao(modo) {
+        const linhaOD = document.getElementById("linha_grau_od");
+        const linhaOE = document.getElementById("linha_grau_oe");
+        if (!linhaOD || !linhaOE) return;
+
+        const ativarOD = (modo === "ambos" || modo === "od");
+        const ativarOE = (modo === "ambos" || modo === "oe");
+
+        linhaOD.style.opacity = ativarOD ? "1" : "0.35";
+        linhaOD.querySelectorAll("input").forEach(inp => {
+            inp.disabled = !ativarOD;
+            if (!ativarOD) inp.value = "";
+        });
+
+        linhaOE.style.opacity = ativarOE ? "1" : "0.35";
+        linhaOE.querySelectorAll("input").forEach(inp => {
+            inp.disabled = !ativarOE;
+            if (!ativarOE) inp.value = "";
+        });
+
+        if (typeof calcularDiametroMinimoLente === "function") calcularDiametroMinimoLente();
+    }
+
 
 
     // ========================================================
@@ -6600,7 +6710,6 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
         const lojaAtual = document.getElementById("talao_optica")?.value || localStorage.getItem("ultimaLojaTalaoLider") || "";
         const solicitanteAtual = document.getElementById("talao_solicitante")?.value || localStorage.getItem("ultimoSolicitanteTalaoLider") || "";
 
-
         // Limpa todos os campos de texto, datas e os códigos selecionados nos modais
         document.querySelectorAll("#talao input[type='text'], #talao input[type='date']").forEach(el => {
             el.value = "";
@@ -6614,6 +6723,14 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
         document.querySelectorAll("#talao input[type='checkbox'], #talao input[type='radio']").forEach(chk => {
             chk.checked = false;
         });
+
+        const optAmbos = document.getElementById("opt_ambos_olhos");
+        if (optAmbos) {
+            optAmbos.checked = true;
+            alternarOlhosAtivosTalao("ambos");
+			atualizarVisibilidadeDnpPerto();
+        }
+
         const selCondicao = document.getElementById("talao_condicao_aro");
         if (selCondicao) selCondicao.value = "";
         
@@ -9284,18 +9401,92 @@ function limparBancoDadosCadastro() {
     async function enviarTalao() {
         const osVal = (document.getElementById("talao_os_input")?.value || "").trim().toUpperCase();
         const lojaVal = (document.getElementById("talao_optica")?.value || document.getElementById("talao_cod")?.value || "").trim().toUpperCase();
+        const solicitanteVal = (document.getElementById("talao_solicitante")?.value || "").trim().toUpperCase();
+        const produtoVal = (document.getElementById("campoProdutoTalao")?.value || "").trim();
         const clienteVal = (document.getElementById("talao_nome_cliente_pedido")?.value || "").trim().toUpperCase();
         const dataTalao = obterDataBrasilia();
 
-        if (!osVal) {
-            abrirModalAvisoSistema("Campo Obrigatório", "Preencha o campo 'Sua O.S.' antes de enviar o talão!", "aviso");
-            document.getElementById("talao_os_input")?.focus();
+        const modoOlho = document.querySelector('input[name="talao_olho_ativo"]:checked')?.value || "ambos";
+        const checkOD = (modoOlho === "ambos" || modoOlho === "od");
+        const checkOE = (modoOlho === "ambos" || modoOlho === "oe");
+
+        const validarOlho = (lado, nomeLado) => {
+            const esf = (document.getElementById(`longe_${lado}_esf`)?.value || "").trim();
+            const perto = (document.getElementById(`perto_${lado}_esf`)?.value || "").trim();
+            const dnp = (document.getElementById(`longe_${lado}_dnp`)?.value || "").trim();
+
+            if (!esf && !perto) {
+                abrirModalAvisoSistema("Grau Obrigatório", `Preencha o grau Esf. ou Perto do ${nomeLado}!`, "aviso", () => {
+                    document.getElementById(`longe_${lado}_esf`)?.focus();
+                });
+                return false;
+            }
+            if (!dnp) {
+                abrirModalAvisoSistema("DNP Obrigatória", `Preencha a DNP do ${nomeLado}!`, "aviso", () => {
+                    document.getElementById(`longe_${lado}_dnp`)?.focus();
+                });
+                return false;
+            }
+            return true;
+        };
+
+        if (!lojaVal) {
+            abrirModalAvisoSistema("Campo Obrigatório", "Selecione ou preencha a ÓPTICA antes de enviar!", "aviso", () => document.getElementById("talao_optica")?.focus());
             return;
         }
+        if (!solicitanteVal) {
+            abrirModalAvisoSistema("Campo Obrigatório", "Preencha o campo 'Solicitado por' antes de enviar!", "aviso", () => document.getElementById("talao_solicitante")?.focus());
+            return;
+        }
+        if (!osVal) {
+            abrirModalAvisoSistema("Campo Obrigatório", "Preencha o campo 'Sua O.S.' antes de enviar o talão!", "aviso", () => document.getElementById("talao_os_input")?.focus());
+            return;
+        }
+        if (!produtoVal) {
+            abrirModalAvisoSistema("Campo Obrigatório", "Selecione ou digite o PRODUTO (lente) antes de enviar!", "aviso", () => document.getElementById("campoProdutoTalao")?.focus());
+            return;
+        }
+        if (checkOD && !validarOlho("od", "Olho Direito (O.D.)")) return;
+        if (checkOE && !validarOlho("oe", "Olho Esquerdo (O.E.)")) return;
+		
+		        if (modoOlho === "ambos") {
+            const adiOD = (document.getElementById("longe_od_adi")?.value || "").trim();
+            const adiOE = (document.getElementById("longe_oe_adi")?.value || "").trim();
+            if (adiOD && !adiOE) {
+                abrirModalAvisoSistema("Adição Obrigatória", "Você preencheu a Adição no O.D., preencha também a Adição no Olho Esquerdo (O.E.)!", "aviso", () => {
+                    document.getElementById("longe_oe_adi")?.focus();
+                });
+                return;
+            }
+            if (adiOE && !adiOD) {
+                abrirModalAvisoSistema("Adição Obrigatória", "Você preencheu a Adição no O.E., preencha também a Adição no Olho Direito (O.D.)!", "aviso", () => {
+                    document.getElementById("longe_od_adi")?.focus();
+                });
+                return;
+            }
+
+            const altOD = (document.getElementById("longe_od_alt")?.value || "").trim();
+            const altOE = (document.getElementById("longe_oe_alt")?.value || "").trim();
+            if (altOD && !altOE) {
+                abrirModalAvisoSistema("Altura Obrigatória", "Você preencheu a Altura de montagem no O.D., preencha também no Olho Esquerdo (O.E.)!", "aviso", () => {
+                    document.getElementById("longe_oe_alt")?.focus();
+                });
+                return;
+            }
+            if (altOE && !altOD) {
+                abrirModalAvisoSistema("Altura Obrigatória", "Você preencheu a Altura de montagem no O.E., preencha também no Olho Direito (O.D.)!", "aviso", () => {
+                    document.getElementById("longe_od_alt")?.focus();
+                });
+                return;
+            }
+        }
+
+
         if (!dbSupabase) {
             abrirModalAvisoSistema("Sem Conexão", "Banco de dados desconectado.", "erro");
             return;
         }
+
 
         const btn = document.getElementById("btnEnviarTalao");
         const btnLateral = document.getElementById("btnEnviarTalaoLateral");
@@ -9772,27 +9963,52 @@ function limparBancoDadosCadastro() {
 		const solicitanteLocalSalvo = document.getElementById("talao_solicitante")?.value || localStorage.getItem("ultimoSolicitanteTalaoLider") || "";
 
         document.querySelectorAll("#talao input[type='text'], #talao input[type='date'], #talao select").forEach(el => {
-            if (el.id) {
-                if (el.id === "talao_solicitante") {
-                    el.value = solicitanteLocalSalvo;
-                } else {
-                    el.value = camposTexto[el.id] || "";
-                }
-                if (el.dataset) {
-                    delete el.dataset.codigoServico;
-                    delete el.dataset.codigosServicos;
-                }
+            if (!el.id) return;
+            if (el.id === "talao_solicitante" && chatPerfilAtual === "LAB") {
+                el.value = solicitanteLocalSalvo;
+                return;
             }
+            el.value = camposTexto[el.id] !== undefined ? camposTexto[el.id] : "";
         });
 
-
-		
-        const grupoSalvo = item.dados_json.grupoFormasAtivo || (Object.keys(checkboxes).some(k => k.startsWith("fh-") && checkboxes[k]) ? "horus" : "padrao");
-        if (typeof alternarGrupoFormasTalao === "function") alternarGrupoFormasTalao(grupoSalvo);
         document.querySelectorAll("#talao input[type='checkbox'], #talao input[type='radio']").forEach(chk => {
             if (chk.id) chk.checked = Boolean(checkboxes[chk.id]);
         });
 
+        // Compatibilidade com talões salvos na tabela antiga (quando só o PERTO estava preenchido)
+        ["od", "oe"].forEach(lado => {
+            const temLongeAntigo = Boolean((camposTexto[`longe_${lado}_esf`] || "").trim() || (camposTexto[`longe_${lado}_cil`] || "").trim());
+            const temPertoAntigo = Boolean((camposTexto[`perto_${lado}_esf`] || "").trim() || (camposTexto[`perto_${lado}_cil`] || "").trim() || (camposTexto[`perto_${lado}_dnp`] || "").trim());
+
+            if (!temLongeAntigo && temPertoAntigo) {
+                const mapCampos = [
+                    [`perto_${lado}_esf`, `perto_${lado}_esf`],
+                    [`perto_${lado}_cil`, `longe_${lado}_cil`],
+                    [`perto_${lado}_eixo`, `longe_${lado}_eixo`],
+                    [`perto_${lado}_dnp`, `longe_${lado}_dnp`],
+                    [`perto_${lado}_alt`, `longe_${lado}_alt`],
+                    [`perto_${lado}_pris`, `longe_${lado}_pris`]
+                ];
+                mapCampos.forEach(([origem, destino]) => {
+                    const elDestino = document.getElementById(destino);
+                    if (elDestino && camposTexto[origem]) elDestino.value = camposTexto[origem];
+                });
+            }
+        });
+
+        // Restaura seleção de Ambos / OD / OE (ou deduz automaticamente em talões antigos)
+        let olhoSalvo = "ambos";
+        if (checkboxes.opt_olho_direito) olhoSalvo = "od";
+        else if (checkboxes.opt_olho_esquerdo) olhoSalvo = "oe";
+        else if (!checkboxes.opt_ambos_olhos) {
+            const temOD = Boolean(document.getElementById("longe_od_esf")?.value || document.getElementById("perto_od_esf")?.value);
+            const temOE = Boolean(document.getElementById("longe_oe_esf")?.value || document.getElementById("perto_oe_esf")?.value);
+            if (temOD && !temOE) olhoSalvo = "od";
+            else if (temOE && !temOD) olhoSalvo = "oe";
+        }
+        const radioOlho = document.querySelector(`input[name="talao_olho_ativo"][value="${olhoSalvo}"]`);
+        if (radioOlho) radioOlho.checked = true;
+        alternarOlhosAtivosTalao(olhoSalvo);
 
         // Restaura os códigos selecionados nos modais de Antireflexo, Coloração e Outros/Montagem
         const elTrat = document.getElementById("talao_antireflexo");
@@ -9843,11 +10059,9 @@ function limparBancoDadosCadastro() {
         alternarAba("talao");
         aplicarPrefixoLojaNaOSTalao();
         calcularDiametroMinimoLente();
-        calcularGrauPertoPorOlho("od");
-        calcularGrauPertoPorOlho("oe");
         mostrarToastCopiado("Talão Carregado!");
         document.querySelectorAll('#talao .format-grau').forEach(aplicarCorGrauTalao);
-
+		atualizarVisibilidadeDnpPerto();
     }
 
 
@@ -9901,6 +10115,7 @@ function limparBancoDadosCadastro() {
 
         return {
             origem: "TALAO_OTICA_LIDER",
+            olhoAtivo: document.querySelector('input[name="talao_olho_ativo"]:checked')?.value || "ambos",
             codParticipante: pegarVal("talao_cod"),
             solicitante: pegarVal("talao_solicitante"),
 			os: pegarVal("talao_os_input"),
@@ -9968,22 +10183,22 @@ function limparBancoDadosCadastro() {
 
             observacoesModelo: pegarVal("observacoes_modelo"),
             od: {
-                esf: pegarVal(`${origemGrau}_od_esf`),
-                cil: pegarVal(`${origemGrau}_od_cil`),
-                eixo: pegarVal(`${origemGrau}_od_eixo`).replace("°", ""),
-                adi: pegarVal(`${origemGrau}_od_adi`),
-                dnp: pegarVal(`${origemGrau}_od_dnp`),
+                esf: pegarVal("longe_od_esf") || pegarVal("perto_od_esf"),
+                cil: pegarVal("longe_od_cil"),
+                eixo: pegarVal("longe_od_eixo").replace("°", ""),
+                adi: pegarVal("longe_od_adi"),
+                dnp: pegarVal("longe_od_dnp"),
                 dnpPerto: pegarVal("perto_od_dnp"),
-                alt: pegarVal(`${origemGrau}_od_alt`)
+                alt: pegarVal("longe_od_alt")
             },
             oe: {
-                esf: pegarVal(`${origemGrau}_oe_esf`),
-                cil: pegarVal(`${origemGrau}_oe_cil`),
-                eixo: pegarVal(`${origemGrau}_oe_eixo`).replace("°", ""),
-                adi: pegarVal(`${origemGrau}_oe_adi`),
-                dnp: pegarVal(`${origemGrau}_oe_dnp`),
+                esf: pegarVal("longe_oe_esf") || pegarVal("perto_oe_esf"),
+                cil: pegarVal("longe_oe_cil"),
+                eixo: pegarVal("longe_oe_eixo").replace("°", ""),
+                adi: pegarVal("longe_oe_adi"),
+                dnp: pegarVal("longe_oe_dnp"),
                 dnpPerto: pegarVal("perto_oe_dnp"),
-                alt: pegarVal(`${origemGrau}_oe_alt`)
+                alt: pegarVal("longe_oe_alt")
             },
 
             medidas: {
@@ -10039,6 +10254,7 @@ function limparBancoDadosCadastro() {
 
         const dados = {
             origem: "TALAO_OTICA_LIDER",
+            olhoAtivo: document.querySelector('input[name="talao_olho_ativo"]:checked')?.value || "ambos",
 			codParticipante: pegarVal("talao_cod"),
             solicitante: pegarVal("talao_solicitante"),
             os: pegarVal("talao_os_input"),
@@ -10109,23 +10325,24 @@ function limparBancoDadosCadastro() {
 
             observacoesModelo: pegarVal("observacoes_modelo"),
             od: {
-                esf: pegarVal(`${origemGrau}_od_esf`),
-                cil: pegarVal(`${origemGrau}_od_cil`),
-                eixo: pegarVal(`${origemGrau}_od_eixo`).replace("°", ""),
-                adi: pegarVal(`${origemGrau}_od_adi`),
-                dnp: pegarVal(`${origemGrau}_od_dnp`),
+                esf: pegarVal("longe_od_esf") || pegarVal("perto_od_esf"),
+                cil: pegarVal("longe_od_cil"),
+                eixo: pegarVal("longe_od_eixo").replace("°", ""),
+                adi: pegarVal("longe_od_adi"),
+                dnp: pegarVal("longe_od_dnp"),
                 dnpPerto: pegarVal("perto_od_dnp"),
-                alt: pegarVal(`${origemGrau}_od_alt`)
+                alt: pegarVal("longe_od_alt")
             },
             oe: {
-                esf: pegarVal(`${origemGrau}_oe_esf`),
-                cil: pegarVal(`${origemGrau}_oe_cil`),
-                eixo: pegarVal(`${origemGrau}_oe_eixo`).replace("°", ""),
-                adi: pegarVal(`${origemGrau}_oe_adi`),
-                dnp: pegarVal(`${origemGrau}_oe_dnp`),
+                esf: pegarVal("longe_oe_esf") || pegarVal("perto_oe_esf"),
+                cil: pegarVal("longe_oe_cil"),
+                eixo: pegarVal("longe_oe_eixo").replace("°", ""),
+                adi: pegarVal("longe_oe_adi"),
+                dnp: pegarVal("longe_oe_dnp"),
                 dnpPerto: pegarVal("perto_oe_dnp"),
-                alt: pegarVal(`${origemGrau}_oe_alt`)
+                alt: pegarVal("longe_oe_alt")
             },
+
 
             medidas: {
                 v: pegarVal("med_v"),
@@ -11905,15 +12122,49 @@ function copiarBookmarkletCelular() {
         }
 
         const { camposTexto = {}, checkboxes = {}, pacoteBraslab = {} } = data.dados_json;
+
         document.querySelectorAll("#talao input[type='text'], #talao input[type='date'], #talao select").forEach(el => {
-            if (el.id) el.value = camposTexto[el.id] || "";
+            if (el.id) el.value = camposTexto[el.id] !== undefined ? camposTexto[el.id] : "";
         });
 
-        const grupoSalvo = data.dados_json.grupoFormasAtivo || "padrao";
-        if (typeof alternarGrupoFormasTalao === "function") alternarGrupoFormasTalao(grupoSalvo);
         document.querySelectorAll("#talao input[type='checkbox'], #talao input[type='radio']").forEach(chk => {
             if (chk.id) chk.checked = Boolean(checkboxes[chk.id]);
         });
+
+        // Compatibilidade com talões salvos na tabela antiga (quando só o PERTO estava preenchido)
+        ["od", "oe"].forEach(lado => {
+            const temLongeAntigo = Boolean((camposTexto[`longe_${lado}_esf`] || "").trim() || (camposTexto[`longe_${lado}_cil`] || "").trim());
+            const temPertoAntigo = Boolean((camposTexto[`perto_${lado}_esf`] || "").trim() || (camposTexto[`perto_${lado}_cil`] || "").trim() || (camposTexto[`perto_${lado}_dnp`] || "").trim());
+
+            if (!temLongeAntigo && temPertoAntigo) {
+                const mapCampos = [
+                    [`perto_${lado}_esf`, `perto_${lado}_esf`],
+                    [`perto_${lado}_cil`, `longe_${lado}_cil`],
+                    [`perto_${lado}_eixo`, `longe_${lado}_eixo`],
+                    [`perto_${lado}_dnp`, `longe_${lado}_dnp`],
+                    [`perto_${lado}_alt`, `longe_${lado}_alt`],
+                    [`perto_${lado}_pris`, `longe_${lado}_pris`]
+                ];
+                mapCampos.forEach(([origem, destino]) => {
+                    const elDestino = document.getElementById(destino);
+                    if (elDestino && camposTexto[origem]) elDestino.value = camposTexto[origem];
+                });
+            }
+        });
+
+        // Restaura seleção de Ambos / OD / OE (ou deduz automaticamente em talões antigos)
+        let olhoSalvo = "ambos";
+        if (checkboxes.opt_olho_direito) olhoSalvo = "od";
+        else if (checkboxes.opt_olho_esquerdo) olhoSalvo = "oe";
+        else if (!checkboxes.opt_ambos_olhos) {
+            const temOD = Boolean(document.getElementById("longe_od_esf")?.value || document.getElementById("perto_od_esf")?.value);
+            const temOE = Boolean(document.getElementById("longe_oe_esf")?.value || document.getElementById("perto_oe_esf")?.value);
+            if (temOD && !temOE) olhoSalvo = "od";
+            else if (temOE && !temOD) olhoSalvo = "oe";
+        }
+        const radioOlho = document.querySelector(`input[name="talao_olho_ativo"][value="${olhoSalvo}"]`);
+        if (radioOlho) radioOlho.checked = true;
+        alternarOlhosAtivosTalao(olhoSalvo);
 
         const vcaSalvo = data.dados_json.arquivoVCA || pacoteBraslab.arquivoVCA || null;
         if (typeof limparArquivoVCATalao === "function") limparArquivoVCATalao();
@@ -11930,13 +12181,10 @@ function copiarBookmarkletCelular() {
 
         alternarAba("talao");
         calcularDiametroMinimoLente();
-        calcularGrauPertoPorOlho("od");
-        calcularGrauPertoPorOlho("oe");
         document.querySelectorAll('#talao .format-grau').forEach(aplicarCorGrauTalao);
         mostrarToastCopiado("Talão Carregado!");
+		atualizarVisibilidadeDnpPerto();
     }
-
-	
 
 </script>	
 <script>
