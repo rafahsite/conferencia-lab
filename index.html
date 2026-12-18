@@ -6061,14 +6061,22 @@ function abrirJanelaImpressaoConferencia(nomeConferente) {
                 aplicarCorGrauTalao(this);
                 return;
             }
+            if (valor === "+" || valor === "-") {
+                this.value = "+0,00";
+                aplicarCorGrauTalao(this);
+                return;
+            }
             valor = valor.replace('.', ',');
             let sinal = valor.startsWith('-') ? "-" : "+";
             if (valor.startsWith('+') || valor.startsWith('-')) valor = valor.substring(1);
             let numeroValido = parseFloat(valor.replace(',', '.'));
-            if (!isNaN(numeroValido)) this.value = sinal + numeroValido.toFixed(2).replace('.', ',');
+            if (!isNaN(numeroValido)) {
+                this.value = numeroValido === 0 ? "+0,00" : sinal + numeroValido.toFixed(2).replace('.', ',');
+            }
             aplicarCorGrauTalao(this);
         });
     });
+
 
 
     document.querySelectorAll('.format-eixo').forEach(input => {
@@ -9493,16 +9501,46 @@ function limparBancoDadosCadastro() {
         const checkOE = (modoOlho === "ambos" || modoOlho === "oe");
 
         const validarOlho = (lado, nomeLado) => {
-            const esf = (document.getElementById(`longe_${lado}_esf`)?.value || "").trim();
-            const perto = (document.getElementById(`perto_${lado}_esf`)?.value || "").trim();
+            const elEsf = document.getElementById(`longe_${lado}_esf`);
+            if (elEsf && (elEsf.value.trim() === "+" || elEsf.value.trim() === "-")) {
+                elEsf.value = "+0,00";
+                aplicarCorGrauTalao(elEsf);
+            }
+
+            const esf = (elEsf?.value || "").trim();
+            const cil = (document.getElementById(`longe_${lado}_cil`)?.value || "").trim();
+            const eixo = (document.getElementById(`longe_${lado}_eixo`)?.value || "").replace("°", "").trim();
+            const adi = (document.getElementById(`longe_${lado}_adi`)?.value || "").trim();
             const dnp = (document.getElementById(`longe_${lado}_dnp`)?.value || "").trim();
 
-            if (!esf && !perto) {
-                abrirModalAvisoSistema("Grau Obrigatório", `Preencha o grau Esf. ou Perto do ${nomeLado}!`, "aviso", () => {
+            if (!esf) {
+                let msgEsf = `Preencha o grau na coluna Esf. do ${nomeLado}!\n\n(Mesmo quando o óculos for apenas para perto, o grau deve ser lançado em Esf.)`;
+
+                if (adi) {
+                    msgEsf = `Preencha o grau na coluna Esf. do ${nomeLado}!\n\n(Quando for multifocal sem grau esférico para longe, digite +0,00 no campo Esf.)`;
+                } else if (cil) {
+                    msgEsf = `Preencha o grau na coluna Esf. do ${nomeLado}!\n\n(Quando houver apenas grau cilíndrico, digite +0,00 no campo Esf.)`;
+                }
+
+                abrirModalAvisoSistema("Grau Esférico Obrigatório", msgEsf, "aviso", () => {
                     document.getElementById(`longe_${lado}_esf`)?.focus();
                 });
                 return false;
             }
+
+            const numCil = parseFloat(cil.replace(",", "."));
+            if (cil !== "" && !isNaN(numCil) && numCil !== 0 && !eixo) {
+                abrirModalAvisoSistema(
+                    "Eixo Obrigatório",
+                    `Você preencheu o grau Cilíndrico (${cil}) no ${nomeLado}.\n\nPor favor, preencha o Eixo do ${nomeLado} !`,
+                    "aviso",
+                    () => {
+                        document.getElementById(`longe_${lado}_eixo`)?.focus();
+                    }
+                );
+                return false;
+            }
+
             if (!dnp) {
                 abrirModalAvisoSistema("DNP Obrigatória", `Preencha a DNP do ${nomeLado}!`, "aviso", () => {
                     document.getElementById(`longe_${lado}_dnp`)?.focus();
